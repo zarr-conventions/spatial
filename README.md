@@ -29,6 +29,7 @@ Examples:
 
 - [Composition with `proj`](examples/proj.json)
 - [Composition with `multiscales`](examples/multiscales.json)
+- [Composition with `multiscales`, without an affine transform](examples/multiscales-non-affine.json)
 
 ## Motivation
 
@@ -65,7 +66,7 @@ This convention can be used with these parts of the Zarr hierarchy:
 
 ## Properties
 
-All properties use the `spatial:` namespace prefix and are placed at the root `attributes` level. When composed with [`multiscales`], `spatial:transform` MUST be placed inside each `layout` item and `spatial:shape` MAY be placed there, to specify values per resolution level. In that case, `spatial:transform` and `spatial:shape` MUST NOT be placed at the root `attributes` level (see [Usage with `multiscales` convention](#usage-with-multiscales-convention)).
+All properties use the `spatial:` namespace prefix and are placed at the root `attributes` level. When composed with [`multiscales`], `spatial:transform` MUST be placed inside each `layout` item (when `spatial:transform_type` is `"affine"` or omitted) and `spatial:shape` MAY be placed there, to specify values per resolution level. In that case, `spatial:transform` and `spatial:shape` MUST NOT be placed at the root `attributes` level (see [Usage with `multiscales` convention](#usage-with-multiscales-convention)).
 
 | Property                   | Type        | Description                                                         | Required | Reference                                        |
 | -------------------------- | ----------- | ------------------------------------------------------------------- | -------- | ------------------------------------------------ |
@@ -215,9 +216,11 @@ The `spatial:transform` origin coordinates (`c`, `f`) remain constant across lev
 
 Non-zero translation values are valid when there are actual spatial offsets between levels (e.g., cropped extents), but this is uncommon for georeferenced image pyramids.
 
-**Requirement:** When the `multiscales` attribute with a `layout` is present, `spatial:transform` MUST be specified on every layout item. `spatial:transform` and `spatial:shape` MUST NOT appear at the root `attributes` level, because a root-level value does not identify the resolution level that it describes. It is recommended to also specify `spatial:shape` on every layout item.
+**Requirement:** When the `multiscales` attribute with a `layout` is present and `spatial:transform_type` is `"affine"` or omitted, `spatial:transform` MUST be specified on every layout item. In all cases, `spatial:transform` and `spatial:shape` MUST NOT appear at the root `attributes` level when a `layout` is present, because a root-level value does not identify the resolution level that it describes. It is recommended to also specify `spatial:shape` on every layout item.
 
-See [examples/multiscales.json](examples/multiscales.json) for a complete example.
+`spatial:transform_type` is set at the root `attributes` level and applies to all the layout items. A pyramid on a grid that has no affine transform (for example swath data or a curvilinear grid) declares a non-affine `spatial:transform_type`. Its layout items then have no `spatial:transform`, and the coordinate arrays of each level give the geolocation.
+
+See [examples/multiscales.json](examples/multiscales.json) for a complete example, and [examples/multiscales-non-affine.json](examples/multiscales-non-affine.json) for a pyramid without an affine transform.
 
 ### spatial:shape
 
