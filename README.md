@@ -5,7 +5,7 @@
 - **Schema URL**: "<https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v1.0/schema.json>"
 - **Spec URL**: "<https://github.com/zarr-conventions/spatial/blob/v1.0/README.md>"
 - **Scope**: Array, Group
-- **Extension Maturity Classification**: Pilot
+- **Extension Maturity Classification**: Candidate
 - **Owner**: @maxrjones, @emmanuelmathot, @kylebarron
 
 ## Description
