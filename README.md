@@ -116,7 +116,7 @@ Bounding box of the X/Y spatial extent in the coordinate space: `[xmin, ymin, xm
 
 The coordinates represent the minimum and maximum values along the X and Y axes. The interpretation of these coordinates depends on any associated coordinate reference system (e.g., from the [`proj`] convention) or can represent abstract spatial units. `x` and `y` have the same meaning as in [`spatial:transform`](#spatialtransform).
 
-`spatial:bbox` is an approximate extent, for example for discovery or for a rough intersection test. A reader locates the data with `spatial:transform`. When the two properties do not agree, `spatial:transform` is authoritative.
+`spatial:bbox` is an approximate extent, for example for discovery or for a rough intersection test. A reader locates the data with the transformation that [`spatial:transform_type`](#spatialtransform_type) names. For the affine type, this is `spatial:transform`. When `spatial:bbox` does not agree with that transformation, the transformation is authoritative.
 
 When the coordinate reference system is geographic (longitude and latitude) and the extent crosses the antimeridian, `xmin` is the western-most longitude and `xmax` is the eastern-most longitude, so `xmin` is greater than `xmax` (e.g., `[177.0, -20.0, -178.0, -16.0]`). This is the same rule as for a GeoJSON bounding box ([RFC 7946, section 5.2](https://datatracker.ietf.org/doc/html/rfc7946#section-5.2)) and a STAC `bbox`. In all other cases, `xmin` MUST NOT be greater than `xmax`.
 
@@ -135,6 +135,8 @@ Specifies the type of transformation used to map array indices to spatial coordi
 - `"affine"`: Affine transformation using `spatial:transform` coefficients (default if omitted)
 
 **Future extensibility**: Additional transform types may be defined in future versions of this convention (e.g., `"rpc"` for Rational Polynomial Coefficients, `"polynomial"`, `"lookup"` for coordinate arrays). Custom transformation types are allowed for domain-specific use cases.
+
+This version defines only the `"affine"` type. For each other type, the definition of that type says how a reader locates the data, for example with coordinate arrays. The value `"lookup"` in [examples/multiscales-non-affine.json](examples/multiscales-non-affine.json) is such a type: this version does not define it. For these types also, `spatial:bbox` is an approximate extent and not the source of the position.
 
 When `spatial:transform_type` is omitted, implementations MUST assume `"affine"` for backwards compatibility. Implementations encountering unknown transform types SHOULD handle them gracefully (e.g., warn or skip processing rather than fail).
 
