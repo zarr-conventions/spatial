@@ -99,7 +99,7 @@
         "zarr_conventions": true,
         "spatial:dimensions": {
           "type": "array",
-          "description": "Names of the two spatial (X/Y) dimensions, in row-major order (e.g., [\"y\", \"x\"]).",
+          "description": "Names of the two spatial dimensions, the Y dimension first and the X dimension second (e.g., [\"y\", \"x\"]). This order does not depend on the axis order of the array.",
           "minItems": 2,
           "maxItems": 2,
           "items": {

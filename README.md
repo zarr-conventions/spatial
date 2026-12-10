@@ -68,8 +68,8 @@ This convention can be used with these parts of the Zarr hierarchy:
 
 The `spatial` convention follows the same group-to-array inheritance model as the [`proj`] convention:
 
-1. **Group-level definition**: When `spatial` properties are defined at the group level, they apply to the arrays that are direct children of that group and that do not define their own `spatial` properties. They do not apply to groups or arrays deeper in the hierarchy (e.g., grandchildren).
-2. **Array-level override**: An array can define its own `spatial` properties to override or supplement the group-level definitions.
+1. **Group-level definition**: When `spatial` properties are defined at the group level, they apply to the arrays that are direct children of that group. Each group-level property applies to a child array only when the array does not define that property. Group-level properties do not apply to groups or arrays deeper in the hierarchy (e.g., grandchildren).
+2. **Array-level override**: An array can define its own `spatial` properties. Each property that the array defines replaces the group-level property with the same name. The array inherits the other group-level properties.
 
 ## Properties
 
@@ -114,7 +114,9 @@ Bounding box in coordinate space
 
 Bounding box of the X/Y spatial extent in the coordinate space: `[xmin, ymin, xmax, ymax]` (exactly 4 elements).
 
-The coordinates represent the minimum and maximum values along the X and Y axes. The interpretation of these coordinates depends on any associated coordinate reference system (e.g., from the [`proj`] convention) or can represent abstract spatial units.
+The coordinates represent the minimum and maximum values along the X and Y axes. The interpretation of these coordinates depends on any associated coordinate reference system (e.g., from the [`proj`] convention) or can represent abstract spatial units. `x` and `y` have the same meaning as in [`spatial:transform`](#spatialtransform).
+
+`spatial:bbox` is an approximate extent, for example for discovery or for a rough intersection test. A reader locates the data with the transformation that [`spatial:transform_type`](#spatialtransform_type) names. For the affine type, this is `spatial:transform`. When `spatial:bbox` does not agree with that transformation, the transformation is authoritative.
 
 When the coordinate reference system is geographic (longitude and latitude) and the extent crosses the antimeridian, `xmin` is the western-most longitude and `xmax` is the eastern-most longitude, so `xmin` is greater than `xmax` (e.g., `[177.0, -20.0, -178.0, -16.0]`). This is the same rule as for a GeoJSON bounding box ([RFC 7946, section 5.2](https://datatracker.ietf.org/doc/html/rfc7946#section-5.2)) and a STAC `bbox`. In all other cases, `xmin` MUST NOT be greater than `xmax`.
 
@@ -133,6 +135,8 @@ Specifies the type of transformation used to map array indices to spatial coordi
 - `"affine"`: Affine transformation using `spatial:transform` coefficients (default if omitted)
 
 **Future extensibility**: Additional transform types may be defined in future versions of this convention (e.g., `"rpc"` for Rational Polynomial Coefficients, `"polynomial"`, `"lookup"` for coordinate arrays). Custom transformation types are allowed for domain-specific use cases.
+
+This version defines only the `"affine"` type. For each other type, the definition of that type says how a reader locates the data, for example with coordinate arrays. The value `"lookup"` in [examples/multiscales-non-affine.json](examples/multiscales-non-affine.json) is such a type: this version does not define it. For these types also, `spatial:bbox` is an approximate extent and not the source of the position.
 
 When `spatial:transform_type` is omitted, implementations MUST assume `"affine"` for backwards compatibility. Implementations encountering unknown transform types SHOULD handle them gracefully (e.g., warn or skip processing rather than fail).
 
@@ -162,14 +166,16 @@ Which expands to:
 
 Here `col_index` is the integer array index along the X-axis dimension (named in `spatial:dimensions[1]`); `row_index` is the integer array index along the Y-axis dimension (named in `spatial:dimensions[0]`). The transform is therefore independent of the array's physical axis order: a reader locates the X and Y array positions via `dimension_names` and supplies the corresponding indices.
 
+When a coordinate reference system is associated (e.g., from the [`proj`] convention), `x` is the easting or the longitude and `y` is the northing or the latitude, whatever the order in which the CRS definition lists its axes. This is the axis order that GDAL's `OAMS_TRADITIONAL_GIS_ORDER` and pyproj's `always_xy=True` give.
+
 Where:
 
-- `a`: Resolution along the X axis
-- `b`: X-axis rotation from the East-West parallel (usually 0)
-- `c`: Western-most coordinate of the X axis
-- `d`: Y-axis rotation from the North-South meridian (usually 0)
-- `e`: Resolution along the Y axis (negative value for north-up images)
-- `f`: Northern-most coordinate of the Y axis
+- `a`: Change in `x` for each column (the cell width for a grid without rotation)
+- `b`: Change in `x` for each row (0 for a grid without rotation)
+- `c`: `x` coordinate of the index-space point `(0, 0)`
+- `d`: Change in `y` for each column (0 for a grid without rotation)
+- `e`: Change in `y` for each row (the negative of the cell height for a north-up grid)
+- `f`: `y` coordinate of the index-space point `(0, 0)`
 
 #### Coordinate convention
 
@@ -216,17 +222,13 @@ These conversions apply to `"pixel"` registration. GDAL and Rasterio transforms 
 
 #### Usage with [`multiscales`] convention
 
-The multiscales convention defines transformations between resolution levels using the formula:
-
-```
-X_current = X_source × scale + translation
-```
+The multiscales convention defines the relation between a resolution level and the level that it is derived from (`derived_from`) with a `scale` and a `translation`. The `scale` is the ratio of the cell size of the level to the cell size of the level that it is derived from.
 
 This is a domain-agnostic affine transformation (scale followed by translation). When composing with the `spatial` convention, the interpretation depends on `spatial:registration`:
 
 When `spatial:registration` is `"pixel"` (the default), the pixel origin is defined by the `spatial:transform` (coefficients `c` and `f`) or `spatial:bbox` at each layout level. For standard geospatial overviews where all resolution levels share the same coordinate origin, the multiscales `translation` should be `[0.0, 0.0]`—only the pixel resolution (scale) changes between levels.
 
-The `spatial:transform` origin coordinates (`c`, `f`) remain constant across levels, while the pixel size (`a`, `e`) varies according to the resolution. Implementations must ensure consistency: if a level has `"scale": [2.0, 2.0]` relative to the base, its `spatial:transform` pixel dimensions should be twice those of the base level.
+The `spatial:transform` origin coordinates (`c`, `f`) remain constant across levels, while the pixel size (`a`, `e`) varies according to the resolution. Implementations must ensure consistency: if a level has `"scale": [2.0, 2.0]`, its `spatial:transform` pixel dimensions should be twice those of the level named in its `derived_from`.
 
 Non-zero translation values are valid when there are actual spatial offsets between levels (e.g., cropped extents), but this is uncommon for georeferenced image pyramids.
 
@@ -467,8 +469,8 @@ The spatial: convention can extend multiscales layouts by adding spatial propert
 
 In this example:
 
-- The group-level `proj:code` defines the CRS for all resolution levels
-- The group-level `spatial:dimensions` and `spatial:bbox` apply to all resolution levels
+- The group-level `proj:code`, `spatial:dimensions` and `spatial:bbox` apply to the arrays that are direct children of this group (see [Inheritance Model](#inheritance-model)). When the layout assets are arrays, these are the resolution levels
+- When the layout assets are groups, the arrays are not direct children of this group. Each of these groups then declares `proj` and `spatial` again for its own arrays
 - Each layout item has its own `spatial:shape` and `spatial:transform` specific to that resolution
 - The multiscales convention defines the relative transformations between levels via the `transform` object
 - This enables efficient storage of multi-resolution geospatial data with proper georeferencing at each level
@@ -526,11 +528,11 @@ In those cases the explicit coordinate arrays carry the values; `spatial` still 
 
 Yes, `spatial` properties can be defined at both group and array levels. When defined at the group level:
 
-- Properties apply to direct child arrays that don't define their own `spatial` properties
+- Each property applies to the direct child arrays that don't define that property
 - This is useful when multiple arrays share the same spatial coordinate system
-- Arrays can define their own `spatial` properties to override or supplement group-level definitions
+- Arrays can define their own `spatial` properties; each one replaces the group-level property with the same name
 
-This is particularly useful with multiscales, where the CRS (`proj`) is shared but spatial properties (`spatial:shape`, `spatial:transform`) vary per resolution level.
+This is particularly useful with multiscales when the resolution levels are arrays: the CRS (`proj`) is shared but spatial properties (`spatial:shape`, `spatial:transform`) vary per resolution level. When the resolution levels are groups, each level group declares `proj` and `spatial` for its own arrays, because group-level properties do not apply to grandchildren.
 
 ### Which one should I use when `spatial:bbox` and `spatial:transform` do not agree?
 
@@ -614,7 +616,7 @@ This convention is identified by its permanent UUID (`689b58e2-cf7b-45e0-9fff-9c
 
 The convention is versioned in this repository and tagged according to its maturity in the [Zarr Conventions Framework](https://github.com/zarr-conventions/.github/blob/main/profile/README.md), following the proposed GeoZarr versioning policy ([geozarr-spec#139](https://github.com/zarr-developers/geozarr-spec/pull/139)). The current `v0.x` releases are pre-stable: **breaking changes should be expected until the first stable release, `v1`.** We anticipate releasing `v1` before the end of 2026.
 
-A specific version is expressed by the tag in this convention's `schema_url` and `spec_url` (for example, `v0.1`); the convention does not define a separate `version` attribute. Whether versions after `v1` follow Semantic Versioning, integer versions, or another scheme is deferred (see [geozarr-spec#102](https://github.com/zarr-developers/geozarr-spec/issues/102) and [zarr-conventions-spec#29](https://github.com/zarr-conventions/zarr-conventions-spec/issues/29)) and is not prescribed here.
+A specific version is expressed by the tag in this convention's `schema_url` and `spec_url` (for example, `v0.1`); the convention does not define a separate `version` attribute. From `v1.0`, the versions follow [Semantic Versioning](https://semver.org/): data that is valid for `v1.0` stays valid, with the same meaning, for each later `v1.x` version. A change that does not keep this needs a new major version.
 
 There is no stable alternative for describing the relationship between array indices and X/Y spatial coordinates in Zarr, so we encourage you to try this convention now; early adoption and implementation feedback are what move it toward a stable `v1`.
 
