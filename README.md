@@ -66,7 +66,7 @@ This convention can be used with these parts of the Zarr hierarchy:
 
 ## Inheritance Model
 
-The `spatial` convention follows the same group-to-array inheritance model as the [`proj`] convention:
+The `spatial` convention uses the group-to-array inheritance of the [`proj`] convention: group-level properties apply to the arrays that are direct children of the group. There is one difference. In `spatial`, each property is inherited separately. In `proj`, the three CRS properties are one set.
 
 1. **Group-level definition**: When `spatial` properties are defined at the group level, they apply to the arrays that are direct children of that group. Each group-level property applies to a child array only when the array does not define that property. Group-level properties do not apply to groups or arrays deeper in the hierarchy (e.g., grandchildren).
 2. **Array-level override**: An array can define its own `spatial` properties. Each property that the array defines replaces the group-level property with the same name. The array inherits the other group-level properties.
@@ -133,10 +133,13 @@ Specifies the type of transformation used to map array indices to spatial coordi
 **Currently defined types:**
 
 - `"affine"`: Affine transformation using `spatial:transform` coefficients (default if omitted)
+- `"lookup"`: The position of each element comes from coordinate arrays, not from a formula. `spatial:transform` MUST NOT be present, on the array or group and on the layout items of a `multiscales` layout. This version does not define how a reader finds the coordinate arrays; another convention, or a later `v1.x` version of this convention, can define it.
 
-**Future extensibility**: Additional transform types may be defined in future versions of this convention (e.g., `"rpc"` for Rational Polynomial Coefficients, `"polynomial"`, `"lookup"` for coordinate arrays). Custom transformation types are allowed for domain-specific use cases.
+**Reserved names**: The values `"rpc"` (Rational Polynomial Coefficients) and `"polynomial"` are reserved for these two transformation models. They can be used with this version, but this version does not fully specify them: it does not define the properties that hold their parameters. A later version of this convention specifies them.
 
-This version defines only the `"affine"` type. For each other type, the definition of that type says how a reader locates the data, for example with coordinate arrays. The value `"lookup"` in [examples/multiscales-non-affine.json](examples/multiscales-non-affine.json) is such a type: this version does not define it. For these types also, `spatial:bbox` is an approximate extent and not the source of the position.
+**Custom types**: Other values are permitted for domain-specific use cases. For a custom type, the definition of that type says how a reader locates the data.
+
+For each type other than `"affine"`, `spatial:bbox` is an approximate extent and not the source of the position.
 
 When `spatial:transform_type` is omitted, implementations MUST assume `"affine"` for backwards compatibility. Implementations encountering unknown transform types SHOULD handle them gracefully (e.g., warn or skip processing rather than fail).
 
@@ -166,16 +169,18 @@ Which expands to:
 
 Here `col_index` is the integer array index along the X-axis dimension (named in `spatial:dimensions[1]`); `row_index` is the integer array index along the Y-axis dimension (named in `spatial:dimensions[0]`). The transform is therefore independent of the array's physical axis order: a reader locates the X and Y array positions via `dimension_names` and supplies the corresponding indices.
 
-When a coordinate reference system is associated (e.g., from the [`proj`] convention), `x` is the easting or the longitude and `y` is the northing or the latitude, whatever the order in which the CRS definition lists its axes. This is the axis order that GDAL's `OAMS_TRADITIONAL_GIS_ORDER` and pyproj's `always_xy=True` give.
+When a coordinate reference system is associated with the [`proj`] convention, that convention defines which axis of the CRS is `x` and which axis is `y` (see [Axis order](https://github.com/zarr-conventions/proj#axis-order)).
 
 Where:
 
-- `a`: Change in `x` for each column (the cell width for a grid without rotation)
-- `b`: Change in `x` for each row (0 for a grid without rotation)
-- `c`: `x` coordinate of the index-space point `(0, 0)`
-- `d`: Change in `y` for each column (0 for a grid without rotation)
-- `e`: Change in `y` for each row (the negative of the cell height for a north-up grid)
-- `f`: `y` coordinate of the index-space point `(0, 0)`
+- `a`: Change in `x` between adjacent elements along the X dimension
+- `b`: Change in `x` between adjacent elements along the Y dimension
+- `c`: `x` at `(col_index, row_index) = (0, 0)`
+- `d`: Change in `y` between adjacent elements along the X dimension
+- `e`: Change in `y` between adjacent elements along the Y dimension
+- `f`: `y` at `(col_index, row_index) = (0, 0)`
+
+For a transform without rotation, `b` and `d` are 0, and `a` and `e` are the signed element spacings in `x` and `y`. `e` is negative when `y` decreases along the Y dimension, which is the usual case for images stored with the top of the image at index 0 (for example, a north-up geospatial raster).
 
 #### Coordinate convention
 
@@ -234,9 +239,11 @@ Non-zero translation values are valid when there are actual spatial offsets betw
 
 **Requirement:** When the `multiscales` attribute with a `layout` is present and `spatial:transform_type` is `"affine"` or omitted, `spatial:transform` MUST be specified on every layout item. In all cases, `spatial:transform` and `spatial:shape` MUST NOT appear at the root `attributes` level when a `layout` is present, because a root-level value does not identify the resolution level that it describes. It is recommended to also specify `spatial:shape` on every layout item.
 
-`spatial:transform_type` is set at the root `attributes` level and applies to all the layout items. A pyramid on a grid that has no affine transform (for example swath data or a curvilinear grid) declares a non-affine `spatial:transform_type`. Its layout items then have no `spatial:transform`, and the coordinate arrays of each level give the geolocation.
+When the asset of a layout item is a group, and that group also has `spatial:transform` or `spatial:shape`, the value on the group MUST be equal to the value on the layout item.
 
-See [examples/multiscales.json](examples/multiscales.json) for a complete example, and [examples/multiscales-non-affine.json](examples/multiscales-non-affine.json) for a pyramid without an affine transform.
+`spatial:transform_type` is set at the root `attributes` level and applies to all the layout items. A pyramid on a grid that has no affine transform (for example swath data or a curvilinear grid) declares a non-affine `spatial:transform_type`, for example `"lookup"`. Its layout items then have no `spatial:transform`, and the coordinate arrays of each level give the geolocation.
+
+See [examples/multiscales.json](examples/multiscales.json) for a complete example, and [examples/multiscales-non-affine.json](examples/multiscales-non-affine.json) for a pyramid with the `"lookup"` type.
 
 ### spatial:shape
 
@@ -519,7 +526,7 @@ Yes! The `spatial` convention is useful on its own for:
 
 Storing explicit coordinate arrays is still allowed — for instance, when:
 
-- Coordinates are non-affine (irregular spacing, curvilinear grids, swath data) and cannot be expressed by `spatial:transform_type: "affine"`. A future `spatial:transform_type: "lookup"` (see [spatial:transform_type](#spatialtransform_type)) is intended to reference such arrays explicitly.
+- Coordinates are non-affine (irregular spacing, curvilinear grids, swath data) and cannot be expressed by `spatial:transform_type: "affine"`. Such data declares `spatial:transform_type: "lookup"` (see [spatial:transform_type](#spatialtransform_type)).
 - You want xarray/CF tooling to discover coordinates by name without computing them from the transform.
 
 In those cases the explicit coordinate arrays carry the values; `spatial` still describes the spatial dimensions and any bounding box, and `proj` (if present) defines the CRS those values live in.

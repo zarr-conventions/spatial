@@ -7,3 +7,4 @@ These files are **invalid** and are included to test that the JSON Schema correc
 - `no-zarr-conventions.json` is invalid because it has no `zarr_conventions`.
 - `convention-not-declared.json` is invalid because `zarr_conventions` does not declare the `spatial` convention.
 - `transform-wrong-length.json` is invalid because `spatial:transform` has 5 values.
+- `lookup-with-transform.json` is invalid because `spatial:transform_type` is `"lookup"` and one item in `layout` has a `spatial:transform`.
