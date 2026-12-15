@@ -1,0 +1,21 @@
+{
+  "zarr_format": 3,
+  "node_type": "array",
+  "dimension_names": ["y", "x"],
+  "attributes": {
+    "zarr_conventions": [
+      {
+        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
+        "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
+        "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
+        "name": "spatial",
+        "description": "Spatial coordinate information"
+      }
+    ],
+    "spatial:dimensions": ["y", "x"],
+    "spatial:shape": [1024, 1024],
+    "spatial:transform": [1.0, 0.0, 0.0, 0.0, -1.0, 1024.0],
+    "spatial:bbox": [0.0, 0.0, 1024.0, 1024.0],
+    "spatial:registration": "node"
+  }
+}
