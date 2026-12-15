@@ -138,11 +138,7 @@
             "minimum": 1
           }
         },
-        "spatial:registration": {
-          "type": "string",
-          "description": "Grid cell registration type. 'node' (grid-registered) means cells are centered on coordinate points with footprints extending 1/2 cell width outside the range. 'pixel' (cell-registered) means cell boundaries align with coordinate points. Defaults to 'pixel' if not specified.",
-          "enum": ["node", "pixel"]
-        },
+        "spatial:registration": false,
         "multiscales": {
           "type": "object",
           "description": "When composing with the multiscales convention and `spatial:transform_type` is 'affine' or omitted, `spatial:transform` is required on every layout item to unambiguously define the coordinate transformation for each resolution level. `spatial:transform` and `spatial:shape` must not appear at the root attributes level when a layout is present.",

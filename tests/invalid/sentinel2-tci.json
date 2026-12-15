@@ -6,7 +6,6 @@
     "spatial:dimensions": ["Y", "X"],
     "spatial:bbox": [300000, 3990240, 409800, 4100040],
     "spatial:transform_type": "affine",
-    "spatial:registration": "pixel",
     "multiscales": {
       "layout": [
         {
