@@ -88,7 +88,7 @@ All properties use the `spatial:` namespace prefix and are placed at the root `a
 
 ### Additional Properties
 
-Additional properties are allowed.
+Additional properties are allowed. Names that start with `spatial:` are reserved (see [Versioning and Compatibility](#versioning-and-compatibility)).
 
 ### spatial:dimensions
 
@@ -621,20 +621,25 @@ The choice between node and pixel registration depends on your data type and how
 
 ## Versioning and Compatibility
 
-This convention is identified by its permanent UUID (`689b58e2-cf7b-45e0-9fff-9cfc0883d6b4`). The UUID MUST NOT change across versions; a different UUID denotes a different convention, not a new version.
+This convention is identified by its permanent UUID (`689b58e2-cf7b-45e0-9fff-9cfc0883d6b4`). The UUID MUST NOT change across versions.
 
-The convention is versioned in this repository and tagged according to its maturity in the [Zarr Conventions Framework](https://github.com/zarr-conventions/.github/blob/main/profile/README.md), following the proposed GeoZarr versioning policy ([geozarr-spec#139](https://github.com/zarr-developers/geozarr-spec/pull/139)). The current `v0.x` releases are pre-stable: **breaking changes should be expected until the first stable release, `v1`.** We anticipate releasing `v1` before the end of 2026.
+From `v1.0`, the convention follows the compatibility rules of [Semantic Versioning](https://semver.org/), using only a major and a minor number. The `v0.x` versions were pre-stable. The version is the tag in the `schema_url` (for example, `v1.0`), which is required. The `spec_url` is optional; when it is present, its tag MUST agree with the tag in the `schema_url`. The convention does not define a separate `version` attribute. This means:
 
-A specific version is expressed by the tag in this convention's `schema_url` and `spec_url` (for example, `v0.1`); the convention does not define a separate `version` attribute. From `v1.0`, the versions follow [Semantic Versioning](https://semver.org/): data that is valid for `v1.0` stays valid, with the same meaning, for each later `v1.x` version. A change that does not keep this needs a new major version.
+- A minor version (for example, `v1.0` to `v1.1`) only adds optional properties, or permitted values for existing properties. Data that is valid for `v1.0` stays valid, with the same meaning, for each later `v1.x` version.
+- Attribute names that start with `spatial:` are reserved for this convention. Writers MUST NOT use a `spatial:` name that this convention does not define, so that a later minor version can define it.
+- Forward compatibility is not guaranteed: data that declares `v1.1` does not validate against the `v1.0` schema, and a reader written for `v1.0` may not understand a property or value that `v1.1` adds.
+- A change that makes valid data invalid, or that changes its meaning, needs a new major version.
+- A tag is never moved. There is no patch number, so a correction to the text that changes no requirement is published as a new minor version.
 
-There is no stable alternative for describing the relationship between array indices and X/Y spatial coordinates in Zarr, so we encourage you to try this convention now; early adoption and implementation feedback are what move it toward a stable `v1`.
+The schema of each `v1.x` version accepts the `schema_url` and `spec_url` of that version and of each earlier `v1.x` version. It does not accept the URLs of a later version, of `v0.x`, or of another major version.
 
 ### Compatibility Guarantees
 
 Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is *interpreted*, never how it is encoded or stored.
 
-- An implementation that does not recognize this convention (by UUID or schema URL), or that encounters a newer version of it, MUST still be able to read the underlying Zarr arrays correctly.
+- An implementation that does not recognize this convention (by its UUID), or that encounters a newer version of it, MUST still be able to read the underlying Zarr arrays correctly.
 - Implementations SHOULD gracefully handle unknown optional fields rather than failing, so that additive changes do not break existing readers.
+- A reader that finds a value that it does not recognize for a `spatial:` property SHOULD treat that property as unreadable and report it, rather than guess its meaning.
 
 ## Acknowledgements
 
