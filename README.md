@@ -174,7 +174,7 @@ Where:
 
 #### Relationship between index space and coordinate space
 
-`(col_index, row_index) = (0, 0)` always refers to the outer corner of the first array element and has coordinates `(c, f)`. `(col_index, row_index) = (array_width, array_height)` as defined by is the outer corner of the last array element. The center of the first array element is at `(0.5, 0.5)` in index space. This corresponds with the in-memory representation of the geotransform in GDAL (v3.13) and rasterio (v1.5). 
+`(col_index, row_index) = (0, 0)` always refers to the outer corner of the first array element and has coordinates `(c, f)`. `(col_index, row_index) = (array_width, array_height)` is the outer corner of the last array element. The center of the first array element is at `(0.5, 0.5)` in index space. This corresponds with the in-memory representation of the geotransform in GDAL (v3.13) and rasterio (v1.5).
 
 #### Coefficient ordering
 

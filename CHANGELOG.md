@@ -53,7 +53,7 @@ used in `schema_url` and `spec_url`.
   - **Readers of v1.0 data**: There is no property to check.
     `spatial:transform` maps index-space corners; the center of the element
     at column `i`, row `j` is the transform applied to `(i + 0.5, j + 0.5)`.
-    For an affine transform, spatial:bbox encloses the outer edge of the array elements. A store that
+    For an affine transform, `spatial:bbox` encloses the outer edge of the array elements. A store that
     declares v1.0 and carries `spatial:registration` is invalid. Report it
     and do not guess which anchor its transform uses.
   - **Readers of v0.1 data**: A store is v0.1 when the `schema_url` of its
