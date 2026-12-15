@@ -483,6 +483,8 @@ A specific version is expressed by the tag in this convention's `schema_url` and
 
 There is no stable alternative for describing the relationship between array indices and X/Y spatial coordinates in Zarr, so we encourage you to try this convention now; early adoption and implementation feedback are what move it toward a stable `v1`.
 
+The [`convention changelog`](CHANGELOG.md) records all notable changes by version.
+
 ### Compatibility Guarantees
 
 Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is *interpreted*, never how it is encoded or stored.
