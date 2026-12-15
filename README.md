@@ -57,6 +57,8 @@ The convention must be registered in `zarr_conventions`:
 }
 ```
 
+The [Zarr Conventions Specification](https://github.com/zarr-conventions/zarr-conventions-spec) defines the Convention Metadata Object and how a reader identifies the convention.
+
 ## Applicable To
 
 This convention can be used with these parts of the Zarr hierarchy:
@@ -231,7 +233,7 @@ The multiscales convention defines the relation between a resolution level and t
 
 This is a domain-agnostic affine transformation (scale followed by translation). When composing with the `spatial` convention, the interpretation depends on `spatial:registration`:
 
-When `spatial:registration` is `"pixel"` (the default), the pixel origin is defined by the `spatial:transform` (coefficients `c` and `f`) or `spatial:bbox` at each layout level. For standard geospatial overviews where all resolution levels share the same coordinate origin, the multiscales `translation` should be `[0.0, 0.0]`—only the pixel resolution (scale) changes between levels.
+When `spatial:registration` is `"pixel"` (the default), the pixel origin is defined by the `spatial:transform` (coefficients `c` and `f`) at each layout level. For standard geospatial overviews where all resolution levels share the same coordinate origin, the multiscales `translation` should be `[0.0, 0.0]`—only the pixel resolution (scale) changes between levels.
 
 The `spatial:transform` origin coordinates (`c`, `f`) remain constant across levels, while the pixel size (`a`, `e`) varies according to the resolution. Implementations must ensure consistency: if a level has `"scale": [2.0, 2.0]`, its `spatial:transform` pixel dimensions should be twice those of the level named in its `derived_from`.
 
@@ -552,7 +554,7 @@ For an affine transform, the extent can be computed from `spatial:transform` and
 When composing `spatial` with a `proj` convention:
 
 - Both conventions must be listed in `zarr_conventions`
-- `spatial:dimensions` must be provided on each array to identify which of the array's `dimension_names` are spatial
+- `spatial:dimensions` must be provided on each array, or on its direct parent group (see [Inheritance Model](#inheritance-model)), to identify which of the array's `dimension_names` are spatial
 - The coordinate values in `spatial:bbox` and `spatial:transform` should be in the coordinate system defined by `proj`
 
 ### How does the convention support different transformation types?
