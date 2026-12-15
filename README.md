@@ -139,7 +139,7 @@ Specifies the type of transformation used to map array indices to spatial coordi
 
 **Custom types**: Other values are permitted for domain-specific use cases. For a custom type, the definition of that type says how a reader locates the data.
 
-For each type other than `"affine"`, `spatial:bbox` is an approximate extent and not the source of the position.
+For every type, including `"affine"`, `spatial:bbox` is an approximate extent and not the source of the position (see [`spatial:bbox`](#spatialbbox)).
 
 When `spatial:transform_type` is omitted, implementations MUST assume `"affine"` for backwards compatibility. Implementations encountering unknown transform types SHOULD handle them gracefully (e.g., warn or skip processing rather than fail).
 
