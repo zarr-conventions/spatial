@@ -1,12 +1,10 @@
 # Changelog
 
-All notable changes to the `spatial` convention are recorded here.
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Versions are the tags used in `schema_url` and `spec_url`.
-
 Categories: **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed**.
 A change marked **Breaking** means data valid under the previous version
-is invalid, or has a different meaning, under this one.
+is invalid, or has a different meaning, under this one. Versions are the tags
+used in `schema_url` and `spec_url`.
+
 
 ## [Unreleased]
 
