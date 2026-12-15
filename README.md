@@ -113,7 +113,7 @@ Bounding box in coordinate space
 
 Bounding box of the X/Y spatial extent in the coordinate space: `[xmin, ymin, xmax, ymax]` (exactly 4 elements).
 
-When `spatial:transform_type` is `"affine"` or omitted, `spatial:bbox` encloses the array. For example, if `spatial:shape` is [2, 2], and `spatial:transform` is `[1, 0, 0, 0, 1, 10.0]`, `spatial:bbox` is `[0, 10, 2, 12]` such that `spatial:bbox` extends beyond the centers of the cells to the outer corners.
+When `spatial:transform_type` is `"affine"` or omitted, `spatial:bbox` encloses the array. For example, if `spatial:shape` is `[2, 2]` and `spatial:transform` is `[1, 0, 0, 0, 1, 10.0]`, `spatial:bbox` is `[0, 10, 2, 12]` such that `spatial:bbox` extends beyond the centers of the cells to the outer corners.
 
 The coordinates represent the minimum and maximum values along the X and Y axes. The interpretation of these coordinates depends on any associated coordinate reference system (e.g., from the [`proj`] convention) or can represent abstract spatial units.
 
@@ -174,7 +174,7 @@ Where:
 
 #### Relationship between index space and coordinate space
 
-`(col_index, row_index) = (0, 0)` always refers to the outer corner in coordinate space of the first array element. The center of the first array element is at `(0.5, 0.5)` and coefficients `c` and `f` give the coordinates of that corner. This corresponds with the in-memory representation of the geotransform in GDAL (v3.13) and rasterio (v1.5).
+`(col_index, row_index) = (0, 0)` always refers to the outer corner of the first array element and has coordinates `(c, f)`. `(col_index, row_index) = (array_width, array_height)` as defined by is the outer corner of the last array element. The center of the first array element is at `(0.5, 0.5)` in index space. This corresponds with the in-memory representation of the geotransform in GDAL (v3.13) and rasterio (v1.5). 
 
 #### Coefficient ordering
 
@@ -485,7 +485,7 @@ A specific version is expressed by the tag in this convention's `schema_url` and
 
 There is no stable alternative for describing the relationship between array indices and X/Y spatial coordinates in Zarr, so we encourage you to try this convention now; early adoption and implementation feedback are what move it toward a stable `v1`.
 
-The [`convention changelog`](CHANGELOG.md) records all notable changes by version.
+The [convention changelog](CHANGELOG.md) records all notable changes by version.
 
 ### Compatibility Guarantees
 

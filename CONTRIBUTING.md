@@ -62,7 +62,7 @@ Z-axis concerns are out of scope.
 See the [Versioning and Compatibility](README.md#versioning-and-compatibility)
 section of the README for the pre-stability policy.
 
-Document all notable changes to the `spatial` convention in [CHANGELOG.md], using the
+Document all notable changes to the `spatial` convention in [CHANGELOG.md](CHANGELOG.md), using the
 format described in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Releasing a version

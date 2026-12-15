@@ -24,13 +24,13 @@ used in `schema_url` and `spec_url`.
   and is expected to be resolved by a later version or another convention
   (see [#19](https://github.com/zarr-conventions/spatial/issues/19)).
 
-  The second question is irrelevant to `spatial` v0.1 and v1.0, which only
-  includes an affine transform. An affine transform  states
-  its origin in `c` and `f`. `spatial:registration` problematically gave
-  every grid two valid encodings. A reader that did not check the property
-  placed `"node"` data half an element off, without an error, and v0.1
-  implementations differed on whether they checked it. Registration is
-  meaningful where an extent and an element count are derived from
+  The second question does not need a property because `spatial` v0.1 and v1.0 define
+  only an affine transform, and an affine transform states its origin in
+  `c` and `f`. `spatial:registration` therefore added no information and
+  gave every grid two valid encodings. A reader that did not check the
+  property placed `"node"` data half an element off, without an error, and
+  v0.1 implementations differed on whether they checked it. Registration
+  is meaningful where an extent and an element count are derived from
   coordinate ranges, which `spatial` does not do.
 
 - **Recommendation for implementers**:
@@ -53,7 +53,7 @@ used in `schema_url` and `spec_url`.
   - **Readers of v1.0 data**: There is no property to check.
     `spatial:transform` maps index-space corners; the center of the element
     at column `i`, row `j` is the transform applied to `(i + 0.5, j + 0.5)`.
-    `spatial:bbox` is the outer edge of the array elements. A store that
+    For an affine transform, spatial:bbox encloses the outer edge of the array elements. A store that
     declares v1.0 and carries `spatial:registration` is invalid. Report it
     and do not guess which anchor its transform uses.
   - **Readers of v0.1 data**: A store is v0.1 when the `schema_url` of its
