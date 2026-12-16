@@ -130,7 +130,7 @@
         },
         "spatial:registration": {
           "type": "string",
-          "description": "Grid cell registration type. 'node' (grid-registered) means cells are centered on coordinate points with footprints extending 1/2 cell width outside the range. 'pixel' (cell-registered) means cell boundaries align with coordinate points. Defaults to 'pixel' if not specified.",
+          "description": "When `spatial:transform_type` is 'affine' or omitted, 'pixel' specifies that the origin of `spatial:transform` is the outer corner of the first array element, and 'node' specifies that it is the location of the first array element (its center, if the element represents an area). Defaults to 'pixel' if not specified.",
           "enum": ["node", "pixel"]
         },
         "multiscales": {

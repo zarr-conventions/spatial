@@ -77,14 +77,14 @@ The `spatial` convention uses the group-to-array inheritance of the [`proj`] con
 
 All properties use the `spatial:` namespace prefix and are placed at the root `attributes` level. When composed with [`multiscales`], `spatial:transform` MUST be placed inside each `layout` item (when `spatial:transform_type` is `"affine"` or omitted) and `spatial:shape` MAY be placed there, to specify values per resolution level. In that case, `spatial:transform` and `spatial:shape` MUST NOT be placed at the root `attributes` level (see [Usage with `multiscales` convention](#usage-with-multiscales-convention)).
 
-| Property                   | Type        | Description                                                         | Required | Reference                                        |
-| -------------------------- | ----------- | ------------------------------------------------------------------- | -------- | ------------------------------------------------ |
-| **spatial:dimensions**     | `string[2]` | Names of the two X/Y spatial dimensions (e.g., ["y", "x"])          | On arrays | [spatial:dimensions](#spatialdimensions)         |
-| **spatial:bbox**           | `number[4]` | 2D bounding box [xmin, ymin, xmax, ymax]                            | No       | [spatial:bbox](#spatialbbox)                     |
-| **spatial:transform_type** | `string`    | Type of coordinate transformation (default: "affine")               | No       | [spatial:transform_type](#spatialtransform_type) |
-| **spatial:transform**      | `number[6]` | 2D affine transformation coefficients                               | Conditional | [spatial:transform](#spatialtransform)           |
-| **spatial:shape**          | `integer[2]`| Shape of the two spatial dimensions [height, width]                 | No       | [spatial:shape](#spatialshape)                   |
-| **spatial:registration**   | `string`    | Grid cell registration (i.e., raster space) type (default: "pixel") | No       | [spatial:registration](#spatialregistration)     |
+| Property                   | Type         | Description                                                                 | Required    | Reference                                        |
+| -------------------------- | ------------ | --------------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
+| **spatial:dimensions**     | `string[2]`  | Names of the two X/Y spatial dimensions (e.g., ["y", "x"])                  | On arrays   | [spatial:dimensions](#spatialdimensions)         |
+| **spatial:bbox**           | `number[4]`  | 2D bounding box [xmin, ymin, xmax, ymax]                                    | No          | [spatial:bbox](#spatialbbox)                     |
+| **spatial:transform_type** | `string`     | Type of coordinate transformation (default: "affine")                       | No          | [spatial:transform_type](#spatialtransform_type) |
+| **spatial:transform**      | `number[6]`  | 2D affine transformation coefficients                                       | Conditional | [spatial:transform](#spatialtransform)           |
+| **spatial:shape**          | `integer[2]` | Shape of the two spatial dimensions [height, width]                         | No          | [spatial:shape](#spatialshape)                   |
+| **spatial:registration**   | `string`     | Origin of `spatial:transform` in the first array element (default: "pixel") | No          | [spatial:registration](#spatialregistration)     |
 
 ### Additional Properties
 
@@ -117,6 +117,8 @@ Bounding box in coordinate space
 Bounding box of the X/Y spatial extent in the coordinate space: `[xmin, ymin, xmax, ymax]` (exactly 4 elements).
 
 The coordinates represent the minimum and maximum values along the X and Y axes. The interpretation of these coordinates depends on any associated coordinate reference system (e.g., from the [`proj`] convention) or can represent abstract spatial units. `x` and `y` have the same meaning as in [`spatial:transform`](#spatialtransform).
+
+When `spatial:transform_type` is `"affine"` or omitted and `spatial:registration` is `"pixel"` or omitted, `spatial:bbox` encloses the array. For example, if `spatial:shape` is `[2, 2]` and `spatial:transform` is `[1, 0, 0, 0, 1, 10.0]`, `spatial:bbox` is `[0, 10, 2, 12]` such that `spatial:bbox` extends beyond the centers of the cells to the outer corners. For the same `spatial:shape` and `spatial:transform` with `spatial:registration` set to `"node"`, `spatial:bbox` is the extent of the element locations, `[0, 10, 1, 11]`.
 
 `spatial:bbox` is an approximate extent, for example for discovery or for a rough intersection test. A reader locates the data with the transformation that [`spatial:transform_type`](#spatialtransform_type) names. For the affine type, this is `spatial:transform`. When `spatial:bbox` does not agree with that transformation, the transformation is authoritative.
 
@@ -184,16 +186,14 @@ Where:
 
 For a transform without rotation, `b` and `d` are 0, and `a` and `e` are the signed element spacings in `x` and `y`. `e` is negative when `y` decreases along the Y dimension, which is the usual case for images stored with the top of the image at index 0 (for example, a north-up geospatial raster).
 
-#### Coordinate convention
+#### Relationship between index space and coordinate space
 
-The meaning of the index-space point `(col_index, row_index) = (0, 0)` depends on [`spatial:registration`](#spatialregistration):
+The index-space point `(col_index, row_index) = (0, 0)` has coordinates `(c, f)`. [`spatial:registration`](#spatialregistration) controls the location of this origin:
 
-- **`"pixel"` (default):** `(0, 0)` is the **top-left corner**, in index space, of the first array element, and `(width, height)` is the bottom-right corner of the last array element. The center of the first array element is at `(0.5, 0.5)`. Coefficients `c` and `f` give the coordinates of that corner. This follows the GDAL geotransform and Python's Affine library convention.
-- **`"node"`:** `(0, 0)` is the **location (node)** of the first array element, and `(width - 1, height - 1)` is the location of the last array element. Coefficients `c` and `f` give the coordinates of that node.
+- **`"pixel"` (default):** `(0, 0)` is the outer corner of the first array element. The element at column `i` and row `j` covers the index-space square from `(i, j)` to `(i + 1, j + 1)`, and its center is at `(i + 0.5, j + 0.5)`. The last element is at column `array_width - 1` and row `array_height - 1`, so its outer corner is `(array_width, array_height)`. This corresponds to the in-memory representation of the geotransform in GDAL (v3.13) and rasterio (v1.5).
+- **`"node"`:** `(0, 0)` is the location of the first array element. The element at column `i` and row `j` is located at the index-space point `(i, j)`, so the last element is at `(array_width - 1, array_height - 1)`. For elements that represent an area, the element covers the square from `(i - 0.5, j - 0.5)` to `(i + 0.5, j + 0.5)`, and the outer corner of the last element is at `(array_width - 0.5, array_height - 0.5)`.
 
-This matches the [GeoTIFF raster space model](http://docs.opengeospatial.org/is/19-008r4/19-008r4.html#_raster_space), where the model tie point at `(0, 0)` gives a corner for PixelIsArea and a point location for PixelIsPoint.
-
-Note: With `"pixel"` registration, Rasterio's `xy()` and `rowcol()` methods automatically add/subtract 0.5 to convert between pixel coordinates and corner coordinates. For example, `transformer.xy(0, 0)` is equivalent to applying this transform to `(0.5, 0.5)`, giving the coordinate at the center of the first pixel.
+This version of the `spatial` convention does not provide a mechanism for specifying whether an element represents a point or an area.
 
 #### Coefficient ordering
 
@@ -225,19 +225,17 @@ affine_transform = src.transform  # Affine object
 spatial_transform = list(affine_transform)[:6]  # Direct conversion
 ```
 
-These conversions apply to `"pixel"` registration. GDAL and Rasterio transforms refer to the corner of the first pixel. For `"node"` registration, shift the origin by half a pixel (`c + a/2 + b/2`, `f + d/2 + e/2`).
+These conversions give a transform for `"pixel"` registration, because GDAL and rasterio transforms map `(0, 0)` to the outer corner of the first element. Write them with `spatial:registration` omitted or set to `"pixel"`.
 
 #### Usage with [`multiscales`] convention
 
-The multiscales convention defines the relation between a resolution level and the level that it is derived from (`derived_from`) with a `scale` and a `translation`. The `scale` is the ratio of the cell size of the level to the cell size of the level that it is derived from.
+The multiscales convention defines the relation between a resolution level and the level that it is derived from (`derived_from`) with a `scale` and a `translation`, a domain-agnostic affine transformation (scale followed by translation). The `scale` is the ratio of the cell size of the level to the cell size of the level that it is derived from.
 
-This is a domain-agnostic affine transformation (scale followed by translation). When composing with the `spatial` convention, the interpretation depends on `spatial:registration`:
+Each layout item has its own `spatial:transform`, interpreted according to `spatial:registration`. Implementations must ensure consistency between the two conventions. If a level has `"scale": [2.0, 2.0]`, its `spatial:transform` pixel dimensions (`a`, `e`) should be twice those of the level named in its `derived_from`.
 
-When `spatial:registration` is `"pixel"` (the default), the pixel origin is defined by the `spatial:transform` (coefficients `c` and `f`) at each layout level. For standard geospatial overviews where all resolution levels share the same coordinate origin, the multiscales `translation` should be `[0.0, 0.0]`—only the pixel resolution (scale) changes between levels.
+When `spatial:registration` is `"pixel"` or omitted, standard geospatial overviews share the same coordinate origin at the outer corner of the first element. The origin coordinates (`c`, `f`) are then the same on every level and only the pixel size changes between levels, so the multiscales `translation` should be `[0.0, 0.0]`. Non-zero translation values are valid when there are actual spatial offsets between levels (e.g., cropped extents).
 
-The `spatial:transform` origin coordinates (`c`, `f`) remain constant across levels, while the pixel size (`a`, `e`) varies according to the resolution. Implementations must ensure consistency: if a level has `"scale": [2.0, 2.0]`, its `spatial:transform` pixel dimensions should be twice those of the level named in its `derived_from`.
-
-Non-zero translation values are valid when there are actual spatial offsets between levels (e.g., cropped extents), but this is uncommon for georeferenced image pyramids.
+With `spatial:registration` of `"node"`, `c` and `f` differ between such levels, because the location of the first element moves as the elements get larger. Writers SHOULD use `spatial:registration` of `"pixel"` when composing with `multiscales` with a `spatial:transform_type` of `"affine"`, so that `c` and `f` are consistent across levels.
 
 **Requirement:** When the `multiscales` attribute with a `layout` is present and `spatial:transform_type` is `"affine"` or omitted, `spatial:transform` MUST be specified on every layout item. In all cases, `spatial:transform` and `spatial:shape` MUST NOT appear at the root `attributes` level when a `layout` is present, because a root-level value does not identify the resolution level that it describes. It is recommended to also specify `spatial:shape` on every layout item.
 
@@ -264,57 +262,25 @@ This property is particularly useful when:
 
 ### spatial:registration
 
-Grid cell registration type
+Origin of `spatial:transform` within the first array element
 
 - **Type**: `string`
 - **Required**: No
 - **Default**: `"pixel"`
-- **Valid values**: `"node"` or `"pixel"`
+- **Valid values**: `"pixel"` or `"node"`
 
-Specifies whether the grid uses node registration (grid-registered) or pixel registration (cell-registered). This property is particularly important for grids where the interpretation of coordinate ranges differs between registration types.
+Used when `spatial:transform_type` is `"affine"` or omitted. It specifies which point of the first array element `spatial:transform` maps index `(0, 0)` to (see [Relationship between index space and coordinate space](#relationship-between-index-space-and-coordinate-space)):
 
-#### Node Registration (grid/node)
+- `"pixel"`: the outer corner of the first array element.
+- `"node"`: the location of the first array element (its center, if the element represents an area).
 
-Node-registered grids have cells centered on the grid-lines. The coordinate ranges (`spatial:bbox` and `spatial:transform`) refer to the centers of the cells on the outside border of the grid, and the footprints of the cells extend 1/2 cell width outside these ranges.
+`spatial:registration` states only where the origin of `spatial:transform` is. It does not state whether an array element holds a point sample or a value for an area.
 
-- Cells are centered on coordinate points
-- Commonly used for discrete point data representation
-- A global grid will have cells centered directly on the North and South Poles
-- Has one more row and one more column than a pixel-registered grid with identical range
+When `spatial:registration` is omitted, implementations MUST assume `"pixel"`.
 
-#### Pixel Registration (cell/pixel)
+Writers SHOULD omit `spatial:registration` or set it to `"pixel"`. A writer that has a transform whose origin is the location of the first element can convert it to `"pixel"` by keeping `a`, `b`, `d` and `e` and setting `c' = c - a/2 - b/2` and `f' = f - d/2 - e/2`.
 
-Pixel-registered grids have cells lying between the grid-lines. The coordinate ranges refer to the outside edges of the boundaries of the grid.
-
-- Cell boundaries align with coordinate points
-- Commonly used in images to prevent edge pixels from being cut in half
-- A global grid will touch the edges of the poles without covering their centers
-- Each cell in one registration overlaps quadrants of four cells in the corresponding node-registration
-
-#### Important considerations
-
-- Converting between registration types results in relief flattening, as each cell in one registration overlies corners of four cells in the other
-- The conversion process averages values, reducing local highs and raising local deeps
-- Most grid applications recognize both types, but misidentifying the registration can shift cell locations and data
-- This property helps tools correctly interpret the relationship between array indices and spatial coordinates
-
-When `spatial:registration` is omitted, implementations MUST assume `"pixel"` registration for backwards compatibility.
-
-#### Relationship to other formats
-
-This property corresponds to similar concepts in other geospatial formats:
-
-- **GeoTIFF**: `"pixel"` = PixelIsArea (default), `"node"` = PixelIsPoint
-- **GMT**: `"pixel"` = pixel registration, `"node"` = gridline registration
-- **NetCDF-CF**: Related to the interpretation of coordinate bounds
-
-#### References
-
-For more detailed information on grid cell registration concepts:
-
-- NOAA NCEI: [Grid Cell Registration](https://www.ncei.noaa.gov/products/grid-cell-registration)
-- GMT Documentation: [Grid registration](https://docs.generic-mapping-tools.org/6.4/cookbook/options.html#option-nodereg)
-- GeoTIFF Specification: [Section 2.5.2.2 Raster Space](http://docs.opengeospatial.org/is/19-008r4/19-008r4.html#_raster_space)
+Readers MUST NOT interpret a transform with `"node"` registration as if it had `"pixel"` registration, because this places the data half an element off.
 
 ## Examples
 
@@ -340,43 +306,10 @@ For non-geospatial data or when CRS is not needed:
     "spatial:dimensions": ["y", "x"],
     "spatial:shape": [1024, 1024],
     "spatial:transform": [1.0, 0.0, 0.0, 0.0, -1.0, 1024.0],
-    "spatial:bbox": [0.0, 0.0, 1024.0, 1024.0],
-    "spatial:registration": "pixel"
+    "spatial:bbox": [0.0, 0.0, 1024.0, 1024.0]
   }
 }
 ```
-
-### DEM with Node Registration
-
-For a Digital Elevation Model using node registration (grid-registered):
-
-```json
-{
-  "zarr_format": 3,
-  "node_type": "array",
-  "dimension_names": ["y", "x"],
-  "attributes": {
-    "zarr_conventions": [
-      {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
-        "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
-        "name": "spatial",
-        "description": "Spatial coordinate information"
-      }
-    ],
-    "spatial:dimensions": ["y", "x"],
-    "spatial:shape": [3601, 3601],
-    "spatial:transform": [
-      0.000277777778, 0.0, -180.0, 0.0, -0.000277777778, 90.0
-    ],
-    "spatial:bbox": [-180.0, 89.0, -179.0, 90.0],
-    "spatial:registration": "node"
-  }
-}
-```
-
-In this example, the grid has 3601 x 3601 cells at a spacing of 1 arc-second, covering -180° to -179° longitude and 89° to 90° latitude. With node registration, cells are centered on the coordinate points, including cells centered exactly on the North Pole (90°). The cell footprints extend 1/2 cell width (approximately 0.00013889°) beyond these ranges.
 
 ### Composition with the `proj` Convention
 
@@ -524,7 +457,7 @@ Yes! The `spatial` convention is useful on its own for:
 
 ### Does `spatial` replace explicit coordinate arrays?
 
-**Yes, for affine cases.** The `spatial:transform` provides *implicit* coordinates: applying the affine matrix to an array index yields the coordinate of that cell, so explicit per-axis `x`/`y` coordinate arrays (as commonly stored alongside NetCDF/xarray data) are not required and would be redundant.
+**Yes, for affine cases.** The `spatial:transform` provides _implicit_ coordinates: applying the affine matrix to an array index yields the coordinate of that cell, so explicit per-axis `x`/`y` coordinate arrays (as commonly stored alongside NetCDF/xarray data) are not required and would be redundant.
 
 Storing explicit coordinate arrays is still allowed — for instance, when:
 
@@ -581,44 +514,6 @@ This is a deliberate choice for v0.1 (see [issue #10](https://github.com/zarr-co
 
 Non-X/Y axes (Z, time, bands, …) can be described by composing with another convention, e.g., a CF-style coordinate variable convention. A future revision of `spatial` (or a sibling convention) may add explicit ND coordinate semantics once the ecosystem need and design are clear.
 
-### How does spatial:registration relate to GeoTIFF PixelIsArea/PixelIsPoint?
-
-The `spatial:registration` property directly maps to GeoTIFF's raster space concepts:
-
-- **`spatial:registration: "pixel"`** (default) = **GeoTIFF PixelIsArea**: Pixels represent areas/cells with boundaries at coordinate points. An N×M image covers bounds (0,0) to (N,M).
-
-- **`spatial:registration: "node"`** = **GeoTIFF PixelIsPoint**: Pixel values are point measurements at coordinate locations. An N×M image covers bounds (0,0) to (N-1,M-1).
-
-When converting GeoTIFF data to Zarr, use `spatial:registration: "node"` for PixelIsPoint GeoTIFFs and `spatial:registration: "pixel"` (or omit it) for PixelIsArea GeoTIFFs.
-
-### When should I use node vs pixel registration?
-
-The choice between node and pixel registration depends on your data type and how it should be interpreted:
-
-**Use node registration when:**
-
-- Representing discrete point measurements (e.g., weather station data interpolated to a grid)
-- Working with Digital Elevation Models where elevation values represent specific coordinate points
-- You need cells centered on specific coordinate values (e.g., cells at exactly 0°, 1°, 2° longitude)
-- Converting from point data to a gridded format
-- Converting GeoTIFF data with PixelIsPoint
-- Working with data formats that traditionally use grid registration (e.g., some GMT gridline grids, NetCDF grids)
-
-**Use pixel registration when:**
-
-- Working with imagery or raster data where pixels represent areas
-- Cell boundaries need to align with specific coordinate values
-- Processing data where edge pixels should not be cut in half at boundaries
-- Converting GeoTIFF data with PixelIsArea (the GeoTIFF default)
-- Working with formats that traditionally use cell registration (e.g., most GeoTIFFs, COG)
-- Composing with the multiscales convention for image pyramids
-
-**Important notes:**
-
-- A node-registered grid with shape [n, m] covering the same extent as a pixel-registered grid will have one more row and column
-- For example, a 1° global grid: node registration would be 181 x 361 (cells at -90° to 90° and -180° to 180°), while pixel registration would be 180 x 360 (cells between these values)
-- When in doubt, use pixel registration (the default) as it's more common for imagery and prevents edge artifacts
-
 ## Versioning and Compatibility
 
 This convention is identified by its permanent UUID (`689b58e2-cf7b-45e0-9fff-9cfc0883d6b4`). The UUID MUST NOT change across versions.
@@ -633,9 +528,11 @@ From `v1.0`, the convention follows the compatibility rules of [Semantic Version
 
 The schema of each `v1.x` version accepts the `schema_url` and `spec_url` of that version and of each earlier `v1.x` version. It does not accept the URLs of a later version, of `v0.x`, or of another major version.
 
+The [convention changelog](CHANGELOG.md) records all notable changes by version.
+
 ### Compatibility Guarantees
 
-Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is *interpreted*, never how it is encoded or stored.
+Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is _interpreted_, never how it is encoded or stored.
 
 - An implementation that does not recognize this convention (by its UUID), or that encounters a newer version of it, MUST still be able to read the underlying Zarr arrays correctly.
 - Implementations SHOULD gracefully handle unknown optional fields rather than failing, so that additive changes do not break existing readers.
