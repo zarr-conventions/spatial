@@ -272,13 +272,13 @@ Origin of `spatial:transform` within the first array element
 Used when `spatial:transform_type` is `"affine"` or omitted. It specifies which point of the first array element `spatial:transform` maps index `(0, 0)` to (see [Relationship between index space and coordinate space](#relationship-between-index-space-and-coordinate-space)):
 
 - `"pixel"`: the outer corner of the first array element.
-- `"node"`: the location of the first array element.
+- `"node"`: he location of the first array element (its center, if the element represents an area)
 
 `spatial:registration` states only where the origin of `spatial:transform` is. It does not state whether an array element holds a point sample or a value for an area.
 
 When `spatial:registration` is omitted, implementations MUST assume `"pixel"`.
 
-Writers SHOULD omit `spatial:registration` or set it to `"pixel"`. A writer that has a transform whose origin is the center of the first element can convert it to `"pixel"` by keeping `a`, `b`, `d` and `e` and setting `c' = c - a/2 - b/2` and `f' = f - d/2 - e/2`.
+Writers SHOULD omit `spatial:registration` or set it to `"pixel"`. A writer that has a transform whose origin is the location of the first element can convert it to `"pixel"` by keeping `a`, `b`, `d` and `e` and setting `c' = c - a/2 - b/2` and `f' = f - d/2 - e/2`.
 
 Readers MUST NOT interpret a transform with `"node"` registration as if it had `"pixel"` registration, because this places the data half an element off.
 
