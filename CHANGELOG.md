@@ -12,67 +12,27 @@ used in `schema_url` and `spec_url`.
 
 ### Removed
 
-#### `spatial:registration` (Breaking)
-
-- **Change**: The `spatial:registration` field was removed, with no current replacement.
-- **Motivation**: `spatial:registration` combined two separate questions:
-  1. whether an array element holds a point sample or a value for an area;
-  2. whether the origin of `spatial:transform` is the outer corner of the
-     first element or its center.
-
-  The first question is relevant to data described by the `spatial` convention
-  and is expected to be resolved by a later version or another convention
-  (see [#19](https://github.com/zarr-conventions/spatial/issues/19)).
-
-  The second question does not need a property because `spatial` v0.1 and v1.0 define
-  only an affine transform, and an affine transform states its origin in
-  `c` and `f`. `spatial:registration` therefore added no information and
-  gave every grid two valid encodings. A reader that did not check the
-  property placed `"node"` data half an element off, without an error, and
-  v0.1 implementations differed on whether they checked it. Registration
-  is meaningful where an extent and an element count are derived from
-  coordinate ranges, which `spatial` does not do.
-
-- **Recommendation for implementers**:
-  - **Writers**: Do not write `spatial:registration`. Write
-    `spatial:transform` so that index `(0, 0)` maps to the outer corner of
-    the first array element.
-    - From a GDAL geotransform or a rasterio `Affine`: these are already
-      corner-anchored, including for a GeoTIFF with PixelIsPoint. Write the
-      coefficients unchanged.
-    - From a v0.1 store with `"node"`, or any source whose origin is the
-      location of the first element: keep `a`, `b`, `d`, `e` and set
-      `c' = c - a/2 - b/2` and `f' = f - d/2 - e/2`.
-    - Recompute `spatial:bbox` from the new transform over index `(0, 0)` to
-      `(width, height)`. For an unrotated grid this moves each side outward
-      by half an element.
-    - This convention no longer records whether a value is a point sample or
-      an area value. Writers that hold this information (for example GDAL's
-      `AREA_OR_POINT`) can keep it in their own metadata until a relevant convention
-      is developed.
-  - **Readers of v1.0 data**: There is no property to check.
-    `spatial:transform` maps index-space corners; the center of the element
-    at column `i`, row `j` is the transform applied to `(i + 0.5, j + 0.5)`.
-    For an affine transform, `spatial:bbox` encloses the outer edge of the array elements. A store that
-    declares v1.0 and carries `spatial:registration` is invalid. Report it
-    and do not guess which anchor its transform uses.
-  - **Readers of v0.1 data**: A store is v0.1 when the `schema_url` of its
-    `spatial` declaration contains `refs/tags/v0.1`, or when the declaration
-    has no `schema_url` (v1.0 requires one).
-    - `spatial:registration` absent or `"pixel"`: read as v1.0.
-    - `"node"`: apply the origin shift given under Writers to
-      `spatial:transform`, including the transform on each `multiscales`
-      layout item, then read as v1.0. Treat `spatial:bbox` as the extent of
-      the element locations, half an element inside the outer edge.
-    - The v0.1 text was inconsistent for `"node"`: its transform section
-      placed `(0, 0)` at a corner, and its registration section placed the
-      origin on the first element. The shift above assumes the second
-      reading, which is what known writers and readers implemented.
-  - **Validators**: The v1.0 schema rejects `spatial:registration`. Validate
-    each store against the schema it declares, so that v0.1 stores with the
-    property stay valid as v0.1.
-
 ### Changed
+
+#### `spatial:registration`
+
+- **Change**: `spatial:registration` now states only whether the origin of `spatial:transform` is the outer corner (`"pixel"`) or the center (`"node"`) of the first array element.  `spatial:registration` no longer
+references GeoTIFF PixelIsArea/PixelIsPoint or whether an element holds
+a point sample or an area value.
+
+- **Motivation**: In v0.1, `spatial:registration` combined two separate questions:
+  1. whether an array element holds a point sample or a value for an area;
+  2. whether the origin of `spatial:transform` is the outer corner of the first element or its center.
+
+  The first question is expected to be resolved by a later version or another convention . The v0.1 text was also inconsistent for `"node"`. The transform section placed `(0, 0)` at a corner, and its registration section placed the origin on the first element. v1.0 keeps the second reading, which is what known writers and readers implemented, so that every v0.1 store stays valid under v1.0 apart from its `zarr_conventions` entry. This change serves to prevent readers from
+  silently places the data a half element off.
+- **Recommendation for implementers**:
+  - **Writers**: Omit `spatial:registration` or write `"pixel"`.
+    - From a GDAL geotransform or a rasterio `Affine`: these are already corner-anchored. Write the coefficients unchanged, with `"pixel"` registration.
+    - From a source whose origin is the center of the first element: keep `a`, `b`, `d`, `e` and set `c' = c - a/2 - b/2` and `f' = f - d/2 - e/2`, then recompute `spatial:bbox` from the new transform over index `(0, 0)` to `(width, height)`.
+    - Writers that know whether a value is a point sample or an area value (for example GDAL's `AREA_OR_POINT`) can keep it in their own metadata until a relevant convention is developed.
+  - **Readers**: For `"node"`, shift the origin of `spatial:transform` from the center to the outer corner of the first array element by keeping `a`, `b`, `d`, `e` and setting `c' = c - a/2 - b/2` and `f' = f - d/2 - e/2`. Apply this to every transform, including the transform on each `multiscales` layout item, or report `"node"` as not supported. Do not read a `"node"` transform as `"pixel"`.
+  - **Validators**: No change. The schema accepts `"pixel"` and `"node"`, as in v0.1.
 
 ### Added
 

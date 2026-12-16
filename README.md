@@ -84,6 +84,7 @@ All properties use the `spatial:` namespace prefix and are placed at the root `a
 | **spatial:transform_type** | `string`    | Type of coordinate transformation (default: "affine")               | No       | [spatial:transform_type](#spatialtransform_type) |
 | **spatial:transform**      | `number[6]` | 2D affine transformation coefficients                               | Conditional | [spatial:transform](#spatialtransform)           |
 | **spatial:shape**          | `integer[2]`| Shape of the two spatial dimensions [height, width]                 | No       | [spatial:shape](#spatialshape)                   |
+| **spatial:registration**   | `string`    | Origin of `spatial:transform` in the first array element (default: "pixel") | No       | [spatial:registration](#spatialregistration)     |
 
 ### Additional Properties
 
@@ -117,7 +118,7 @@ Bounding box of the X/Y spatial extent in the coordinate space: `[xmin, ymin, xm
 
 The coordinates represent the minimum and maximum values along the X and Y axes. The interpretation of these coordinates depends on any associated coordinate reference system (e.g., from the [`proj`] convention) or can represent abstract spatial units. `x` and `y` have the same meaning as in [`spatial:transform`](#spatialtransform).
 
-When `spatial:transform_type` is `"affine"` or omitted, `spatial:bbox` encloses the array. For example, if `spatial:shape` is `[2, 2]` and `spatial:transform` is `[1, 0, 0, 0, 1, 10.0]`, `spatial:bbox` is `[0, 10, 2, 12]` such that `spatial:bbox` extends beyond the centers of the cells to the outer corners.
+When `spatial:transform_type` is `"affine"` or omitted, `spatial:bbox` encloses the array. For example, if `spatial:shape` is `[2, 2]`, `spatial:registration` is `"pixel"` or omitted, and `spatial:transform` is `[1, 0, 0, 0, 1, 10.0]`, `spatial:bbox` is `[0, 10, 2, 12]` such that `spatial:bbox` extends beyond the centers of the cells to the outer corners. A store written for v0.1 with `spatial:registration` set to `"node"` can have a `spatial:bbox` that spans the centers of the outer elements instead; because `spatial:bbox` is approximate, this does not change where the data is located.
 
 `spatial:bbox` is an approximate extent, for example for discovery or for a rough intersection test. A reader locates the data with the transformation that [`spatial:transform_type`](#spatialtransform_type) names. For the affine type, this is `spatial:transform`. When `spatial:bbox` does not agree with that transformation, the transformation is authoritative.
 
@@ -187,7 +188,11 @@ For a transform without rotation, `b` and `d` are 0, and `a` and `e` are the sig
 
 #### Relationship between index space and coordinate space
 
-`(col_index, row_index) = (0, 0)` always refers to the outer corner of the first array element and has coordinates `(c, f)`. `(col_index, row_index) = (array_width, array_height)` is the outer corner of the last array element. The center of the first array element is at `(0.5, 0.5)` in index space. This corresponds with the in-memory representation of the geotransform in GDAL (v3.13) and rasterio (v1.5).
+The index-space point `(col_index, row_index) = (0, 0)` has coordinates `(c, f)`. [`spatial:registration`](#spatialregistration) controls the
+location of this origin:
+
+- **`"pixel"` (default):** `(0, 0)` is the outer corner of the first array element, and `(array_width, array_height)` is the outer corner of the last array element. The center of the first array element is at `(0.5, 0.5)` in index space. This corresponds with the in-memory representation of the geotransform in GDAL (v3.13) and rasterio (v1.5).
+- **`"node"`:** `(0, 0)` is the center of the first array element, and `(array_width - 1, array_height - 1)` is the center of the last array element. The outer corner of the first array element is at `(-0.5, -0.5)` in index space.
 
 #### Coefficient ordering
 
@@ -219,13 +224,15 @@ affine_transform = src.transform  # Affine object
 spatial_transform = list(affine_transform)[:6]  # Direct conversion
 ```
 
+These conversions give a transform for `"pixel"` registration, because GDAL and rasterio transforms map `(0, 0)` to the outer corner of the first element. Write them with `spatial:registration` omitted or set to `"pixel"`.
+
 #### Usage with [`multiscales`] convention
 
 The multiscales convention defines the relation between a resolution level and the level that it is derived from (`derived_from`) with a `scale` and a `translation`. The `scale` is the ratio of the cell size of the level to the cell size of the level that it is derived from.
 
 This is a domain-agnostic affine transformation (scale followed by translation).
 
-The array origin in coordinate space is defined by the `spatial:transform` (coefficients `c` and `f`) at each layout level. For standard geospatial overviews where all resolution levels share the same coordinate origin, the multiscales `translation` should be `[0.0, 0.0]`—only the pixel resolution (scale) changes between levels.
+The array origin in coordinate space is defined by the `spatial:transform` (coefficients `c` and `f`) at each layout level, interpreted according to `spatial:registration`. For standard geospatial overviews where all resolution levels share the same coordinate origin, the multiscales `translation` should be `[0.0, 0.0]`—only the pixel resolution (scale) changes between levels.
 
 The `spatial:transform` origin coordinates (`c`, `f`) remain constant across levels, while the pixel size (`a`, `e`) varies according to the resolution. Implementations must ensure consistency: if a level has `"scale": [2.0, 2.0]`, its `spatial:transform` pixel dimensions should be twice those of the level named in its `derived_from`.
 
@@ -253,6 +260,28 @@ This property is particularly useful when:
 - The spatial shape differs from the full array shape (e.g., when the array includes non-spatial dimensions such as time, bands, or Z)
 - Used with multiscales convention to specify shape at different resolution levels
 - Documenting the spatial extent explicitly
+
+### spatial:registration
+
+Origin of `spatial:transform` within the first array element
+
+- **Type**: `string`
+- **Required**: No
+- **Default**: `"pixel"`
+- **Valid values**: `"pixel"` or `"node"`
+
+Used when `spatial:transform_type` is `"affine"` or omitted. It specifies which point of the first array element `spatial:transform` maps index `(0, 0)` to (see [Relationship between index space and coordinate space](#relationship-between-index-space-and-coordinate-space)):
+
+- `"pixel"`: the outer corner of the first array element.
+- `"node"`: the center of the first array element.
+
+`spatial:registration` states only where the origin of `spatial:transform` is. It does not state whether an array element holds a point sample or a value for an area.
+
+When `spatial:registration` is omitted, implementations MUST assume `"pixel"`.
+
+Writers SHOULD omit `spatial:registration` or set it to `"pixel"`. A writer that has a transform whose origin is the center of the first element can convert it to `"pixel"` by keeping `a`, `b`, `d` and `e` and setting `c' = c - a/2 - b/2` and `f' = f - d/2 - e/2`.
+
+Readers MUST either apply this conversion when `spatial:registration` is `"node"`, or report `"node"` as not supported. Readers MUST NOT interpret a transform with `"node"` registration as if it had `"pixel"` registration, because this places the data half an element off.
 
 ## Examples
 
