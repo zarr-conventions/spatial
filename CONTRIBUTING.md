@@ -8,15 +8,15 @@ Maintainers: @maxrjones, @emmanuelmathot, @kylebarron
 
 ## What lives here
 
-| File / dir | Role |
-|------------|------|
-| `README.md` | The normative specification (RFC 2119 wording). |
-| `schema.json` | JSON Schema (Draft-07) for the convention's attributes. |
-| `examples/` | Example `zarr_conventions` metadata, all of which must validate. |
-| `validate.js` | AJV-based validator: `node validate.js <schema.json> <data.json>`. |
-| `tests/invalid/` | Documents that must fail validation. |
-| `test.js` | Validates every file in `examples/` against `schema.json`, checks that every file in `tests/invalid/` fails, and checks that no schema constraint is next to a `$ref` (draft-07 ignores it). |
-| `dev-docs/` | Working notes on open design questions. |
+| File / dir       | Role                                                                                                                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`      | The normative specification (RFC 2119 wording).                                                                                                                                              |
+| `schema.json`    | JSON Schema (Draft-07) for the convention's attributes.                                                                                                                                      |
+| `examples/`      | Example `zarr_conventions` metadata, all of which must validate.                                                                                                                             |
+| `validate.js`    | AJV-based validator: `node validate.js <schema.json> <data.json>`.                                                                                                                           |
+| `tests/invalid/` | Documents that must fail validation.                                                                                                                                                         |
+| `test.js`        | Validates every file in `examples/` against `schema.json`, checks that every file in `tests/invalid/` fails, and checks that no schema constraint is next to a `$ref` (draft-07 ignores it). |
+| `dev-docs/`      | Working notes on open design questions.                                                                                                                                                      |
 
 ## Running validation locally
 
@@ -49,7 +49,7 @@ stay consistent:
 Two framework invariants every change must respect:
 
 - **Conventions are safely ignorable.** A convention may change only how data is
-  *interpreted*, never how it is *encoded or stored*. An implementation that ignores
+  _interpreted_, never how it is _encoded or stored_. An implementation that ignores
   `spatial` must still read the underlying Zarr arrays correctly.
 - **The UUID is permanent.** `689b58e2-cf7b-45e0-9fff-9cfc0883d6b4` identifies the
   convention, not a version. It MUST NOT change across versions; a different UUID
@@ -62,6 +62,9 @@ Z-axis concerns are out of scope.
 See the [Versioning and Compatibility](README.md#versioning-and-compatibility)
 section of the README for the pre-stability policy.
 
+Document all notable changes to the `spatial` convention in [CHANGELOG.md](CHANGELOG.md), using the
+format described in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
 ## Releasing a version
 
 A version is expressed by the git tag referenced in the convention's `schema_url`
@@ -69,8 +72,21 @@ and `spec_url` (for example, `v1.0`); there is no separate `version` attribute.
 To cut a release:
 
 1. Ensure `schema.json` `$id` and the example URLs reference the tag you are about
-   to create (e.g. `refs/tags/v1.0/schema.json` and `blob/v1.0/README.md`).
+   to create (e.g. `https://zarr-conventions.github.io/spatial/v1.0/schema.json` and
+   `https://zarr-conventions.github.io/spatial/v1.0/`).
 2. Confirm `pnpm test` passes.
 3. Tag and push: `git tag v1.0 && git push origin v1.0`.
 
 `v0.x` releases were pre-stable. `v1.0` is the first stable release.
+
+## Publishing to GitHub Pages
+
+The `pages` workflow publishes each release tag `v1.0` and later at
+`https://zarr-conventions.github.io/spatial/<tag>/` (the readme as HTML),
+`<tag>/README.md`, `<tag>/schema.json` and `<tag>/examples/`. On every
+pull request and every push to `main`, it checks that every release tag is
+published and that each published version equals its tag. Do not move or
+delete a release tag and do not edit the `gh-pages` branch by hand.
+
+The workflow and its scripts are shared with the other conventions. They are
+in <https://github.com/zarr-conventions/github-workflows>.
