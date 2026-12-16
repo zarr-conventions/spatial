@@ -89,7 +89,7 @@
         "zarr_conventions": true,
         "spatial:dimensions": {
           "type": "array",
-          "description": "Names of the two spatial (X/Y) dimensions, in row-major order (e.g., [\"y\", \"x\"]).",
+          "description": "Names of the two spatial dimensions, the Y dimension first and the X dimension second (e.g., [\"y\", \"x\"]). This order does not depend on the axis order of the array.",
           "minItems": 2,
           "maxItems": 2,
           "items": {
@@ -107,7 +107,7 @@
         },
         "spatial:transform_type": {
           "type": "string",
-          "description": "Type of transformation used to map array indices to coordinates. Defaults to 'affine' if not specified. Currently defined types: 'affine'. Additional transform types may be defined in future versions (e.g., 'rpc', 'polynomial', 'lookup'). Custom types are allowed for extensibility."
+          "description": "Type of transformation used to map array indices to coordinates. Defaults to 'affine' if not specified. Defined types: 'affine' and 'lookup' (the position comes from coordinate arrays). The names 'rpc' and 'polynomial' are reserved for these models and are not yet fully specified. Other custom types are allowed for extensibility."
         },
         "spatial:transform": {
           "type": "array",
@@ -200,6 +200,27 @@
                 "properties": {
                   "layout": {
                     "items": { "required": ["spatial:transform"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "spatial:transform_type": { "const": "lookup" }
+            },
+            "required": ["spatial:transform_type"]
+          },
+          "then": {
+            "description": "With the lookup transform type, spatial:transform must not be present, at the root attributes level or on a layout item.",
+            "not": { "required": ["spatial:transform"] },
+            "properties": {
+              "multiscales": {
+                "properties": {
+                  "layout": {
+                    "items": { "not": { "required": ["spatial:transform"] } }
                   }
                 }
               }
