@@ -60,7 +60,7 @@ Keep the `spatial:transform` affine to its 6-coefficient 2D form; non-spatial an
 Z-axis concerns are out of scope.
 
 See the [Versioning and Compatibility](README.md#versioning-and-compatibility)
-section of the README for the pre-stability policy.
+section of the README for the versioning policy.
 
 Document all notable changes to the `spatial` convention in [CHANGELOG.md](CHANGELOG.md), using the
 format described in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
