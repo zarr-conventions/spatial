@@ -130,7 +130,8 @@
         },
         "spatial:registration": {
           "type": "string",
-"description": "When `spatial:transform_type` is 'affine' or omitted, 'pixel' specifies that the origin of `spatial:transform` is the outer corner of the first array element, and 'node' specifies that it is the location of the first array element (its center, if the element represents an area). Defaults to 'pixel' if not specified.",          "enum": ["node", "pixel"]
+          "description": "When `spatial:transform_type` is 'affine' or omitted, 'pixel' specifies that the origin of `spatial:transform` is the outer corner of the first array element, and 'node' specifies that it is the location of the first array element (its center, if the element represents an area). Defaults to 'pixel' if not specified.",
+          "enum": ["node", "pixel"]
         },
         "multiscales": {
           "type": "object",

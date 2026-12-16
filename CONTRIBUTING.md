@@ -8,15 +8,15 @@ Maintainers: @maxrjones, @emmanuelmathot, @kylebarron
 
 ## What lives here
 
-| File / dir | Role |
-|------------|------|
-| `README.md` | The normative specification (RFC 2119 wording). |
-| `schema.json` | JSON Schema (Draft-07) for the convention's attributes. |
-| `examples/` | Example `zarr_conventions` metadata, all of which must validate. |
-| `validate.js` | AJV-based validator: `node validate.js <schema.json> <data.json>`. |
-| `tests/invalid/` | Documents that must fail validation. |
-| `test.js` | Validates every file in `examples/` against `schema.json`, checks that every file in `tests/invalid/` fails, and checks that no schema constraint is next to a `$ref` (draft-07 ignores it). |
-| `dev-docs/` | Working notes on open design questions. |
+| File / dir       | Role                                                                                                                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`      | The normative specification (RFC 2119 wording).                                                                                                                                              |
+| `schema.json`    | JSON Schema (Draft-07) for the convention's attributes.                                                                                                                                      |
+| `examples/`      | Example `zarr_conventions` metadata, all of which must validate.                                                                                                                             |
+| `validate.js`    | AJV-based validator: `node validate.js <schema.json> <data.json>`.                                                                                                                           |
+| `tests/invalid/` | Documents that must fail validation.                                                                                                                                                         |
+| `test.js`        | Validates every file in `examples/` against `schema.json`, checks that every file in `tests/invalid/` fails, and checks that no schema constraint is next to a `$ref` (draft-07 ignores it). |
+| `dev-docs/`      | Working notes on open design questions.                                                                                                                                                      |
 
 ## Running validation locally
 
@@ -49,7 +49,7 @@ stay consistent:
 Two framework invariants every change must respect:
 
 - **Conventions are safely ignorable.** A convention may change only how data is
-  *interpreted*, never how it is *encoded or stored*. An implementation that ignores
+  _interpreted_, never how it is _encoded or stored_. An implementation that ignores
   `spatial` must still read the underlying Zarr arrays correctly.
 - **The UUID is permanent.** `689b58e2-cf7b-45e0-9fff-9cfc0883d6b4` identifies the
   convention, not a version. It MUST NOT change across versions; a different UUID

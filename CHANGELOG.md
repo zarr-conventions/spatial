@@ -5,7 +5,6 @@ A change marked **Breaking** means data valid under the previous version
 is invalid, or has a different meaning, under this one. Versions are the tags
 used in `schema_url` and `spec_url`.
 
-
 ## [Unreleased]
 
 ## [v1.0] - YYYY-MM-DD
@@ -17,8 +16,8 @@ used in `schema_url` and `spec_url`.
 #### `spatial:registration`
 
 - **Change**: `spatial:registration` now states only whether the origin of `spatial:transform` is the outer corner (`"pixel"`) or the center (`"node"`) of the first array element.`spatial:registration` no longer
-references GeoTIFF PixelIsArea/PixelIsPoint or whether an element holds
-a point sample or an area value.
+  references GeoTIFF PixelIsArea/PixelIsPoint or whether an element holds
+  a point sample or an area value.
 
 - **Motivation**: In v0.1, `spatial:registration` combined two separate questions:
   1. whether an array element holds a point sample or a value for an area;
@@ -26,6 +25,7 @@ a point sample or an area value.
 
   The first question is expected to be resolved by a later version or another convention. The v0.1 text was also inconsistent for `"node"`. The transform section placed `(0, 0)` at a corner, and its registration section placed the origin on the first element. v1.0 keeps the second reading, which is what known writers and readers implemented. This change serves to prevent readers from
   silently placing the data half an element off.
+
 - **Recommendation for implementers**:
   - **Writers**: Omit `spatial:registration` or write `"pixel"`.
     - From a GDAL geotransform or a rasterio `Affine`: these are already corner-anchored. Write the coefficients unchanged, with `"pixel"` registration.

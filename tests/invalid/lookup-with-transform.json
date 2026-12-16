@@ -30,79 +30,37 @@
         {
           "asset": "r0",
           "transform": {
-            "scale": [
-              1.0,
-              1.0
-            ],
-            "translation": [
-              0.0,
-              0.0
-            ]
+            "scale": [1.0, 1.0],
+            "translation": [0.0, 0.0]
           },
-          "spatial:shape": [
-            4091,
-            4865
-          ]
+          "spatial:shape": [4091, 4865]
         },
         {
           "asset": "r1",
           "derived_from": "r0",
           "transform": {
-            "scale": [
-              2.0,
-              2.0
-            ],
-            "translation": [
-              0.0,
-              0.0
-            ]
+            "scale": [2.0, 2.0],
+            "translation": [0.0, 0.0]
           },
-          "spatial:shape": [
-            2046,
-            2433
-          ],
+          "spatial:shape": [2046, 2433],
           "resampling_method": "average",
-          "spatial:transform": [
-            0.01,
-            0.0,
-            -12.5,
-            0.0,
-            -0.01,
-            48.3
-          ]
+          "spatial:transform": [0.01, 0.0, -12.5, 0.0, -0.01, 48.3]
         },
         {
           "asset": "r2",
           "derived_from": "r1",
           "transform": {
-            "scale": [
-              2.0,
-              2.0
-            ],
-            "translation": [
-              0.0,
-              0.0
-            ]
+            "scale": [2.0, 2.0],
+            "translation": [0.0, 0.0]
           },
-          "spatial:shape": [
-            1023,
-            1217
-          ],
+          "spatial:shape": [1023, 1217],
           "resampling_method": "average"
         }
       ]
     },
     "proj:code": "EPSG:4326",
-    "spatial:dimensions": [
-      "rows",
-      "columns"
-    ],
+    "spatial:dimensions": ["rows", "columns"],
     "spatial:transform_type": "lookup",
-    "spatial:bbox": [
-      -12.5,
-      35.1,
-      8.9,
-      48.3
-    ]
+    "spatial:bbox": [-12.5, 35.1, 8.9, 48.3]
   }
 }

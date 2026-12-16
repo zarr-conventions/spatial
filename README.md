@@ -77,14 +77,14 @@ The `spatial` convention uses the group-to-array inheritance of the [`proj`] con
 
 All properties use the `spatial:` namespace prefix and are placed at the root `attributes` level. When composed with [`multiscales`], `spatial:transform` MUST be placed inside each `layout` item (when `spatial:transform_type` is `"affine"` or omitted) and `spatial:shape` MAY be placed there, to specify values per resolution level. In that case, `spatial:transform` and `spatial:shape` MUST NOT be placed at the root `attributes` level (see [Usage with `multiscales` convention](#usage-with-multiscales-convention)).
 
-| Property                   | Type        | Description                                                         | Required | Reference                                        |
-| -------------------------- | ----------- | ------------------------------------------------------------------- | -------- | ------------------------------------------------ |
-| **spatial:dimensions**     | `string[2]` | Names of the two X/Y spatial dimensions (e.g., ["y", "x"])          | On arrays | [spatial:dimensions](#spatialdimensions)         |
-| **spatial:bbox**           | `number[4]` | 2D bounding box [xmin, ymin, xmax, ymax]                            | No       | [spatial:bbox](#spatialbbox)                     |
-| **spatial:transform_type** | `string`    | Type of coordinate transformation (default: "affine")               | No       | [spatial:transform_type](#spatialtransform_type) |
-| **spatial:transform**      | `number[6]` | 2D affine transformation coefficients                               | Conditional | [spatial:transform](#spatialtransform)           |
-| **spatial:shape**          | `integer[2]`| Shape of the two spatial dimensions [height, width]                 | No       | [spatial:shape](#spatialshape)                   |
-| **spatial:registration**   | `string`    | Origin of `spatial:transform` in the first array element (default: "pixel") | No       | [spatial:registration](#spatialregistration)     |
+| Property                   | Type         | Description                                                                 | Required    | Reference                                        |
+| -------------------------- | ------------ | --------------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
+| **spatial:dimensions**     | `string[2]`  | Names of the two X/Y spatial dimensions (e.g., ["y", "x"])                  | On arrays   | [spatial:dimensions](#spatialdimensions)         |
+| **spatial:bbox**           | `number[4]`  | 2D bounding box [xmin, ymin, xmax, ymax]                                    | No          | [spatial:bbox](#spatialbbox)                     |
+| **spatial:transform_type** | `string`     | Type of coordinate transformation (default: "affine")                       | No          | [spatial:transform_type](#spatialtransform_type) |
+| **spatial:transform**      | `number[6]`  | 2D affine transformation coefficients                                       | Conditional | [spatial:transform](#spatialtransform)           |
+| **spatial:shape**          | `integer[2]` | Shape of the two spatial dimensions [height, width]                         | No          | [spatial:shape](#spatialshape)                   |
+| **spatial:registration**   | `string`     | Origin of `spatial:transform` in the first array element (default: "pixel") | No          | [spatial:registration](#spatialregistration)     |
 
 ### Additional Properties
 
@@ -272,7 +272,7 @@ Origin of `spatial:transform` within the first array element
 Used when `spatial:transform_type` is `"affine"` or omitted. It specifies which point of the first array element `spatial:transform` maps index `(0, 0)` to (see [Relationship between index space and coordinate space](#relationship-between-index-space-and-coordinate-space)):
 
 - `"pixel"`: the outer corner of the first array element.
-- `"node"`: he location of the first array element (its center, if the element represents an area)
+- `"node"`: the location of the first array element (its center, if the element represents an area).
 
 `spatial:registration` states only where the origin of `spatial:transform` is. It does not state whether an array element holds a point sample or a value for an area.
 
@@ -457,7 +457,7 @@ Yes! The `spatial` convention is useful on its own for:
 
 ### Does `spatial` replace explicit coordinate arrays?
 
-**Yes, for affine cases.** The `spatial:transform` provides *implicit* coordinates: applying the affine matrix to an array index yields the coordinate of that cell, so explicit per-axis `x`/`y` coordinate arrays (as commonly stored alongside NetCDF/xarray data) are not required and would be redundant.
+**Yes, for affine cases.** The `spatial:transform` provides _implicit_ coordinates: applying the affine matrix to an array index yields the coordinate of that cell, so explicit per-axis `x`/`y` coordinate arrays (as commonly stored alongside NetCDF/xarray data) are not required and would be redundant.
 
 Storing explicit coordinate arrays is still allowed — for instance, when:
 
@@ -532,7 +532,7 @@ The [convention changelog](CHANGELOG.md) records all notable changes by version.
 
 ### Compatibility Guarantees
 
-Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is *interpreted*, never how it is encoded or stored.
+Per the Zarr Conventions Framework, this convention is safely ignorable: it changes only how data is _interpreted_, never how it is encoded or stored.
 
 - An implementation that does not recognize this convention (by its UUID), or that encounters a newer version of it, MUST still be able to read the underlying Zarr arrays correctly.
 - Implementations SHOULD gracefully handle unknown optional fields rather than failing, so that additive changes do not break existing readers.
