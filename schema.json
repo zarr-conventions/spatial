@@ -181,7 +181,7 @@
             "required": ["multiscales"]
           },
           "then": {
-            "description": "When multiscales.layout is present, spatial:transform and spatial:shape must not appear at the root attributes level. Each layout item must carry its own values instead.",
+            "description": "When multiscales.layout is present, spatial:transform and spatial:shape must not appear at the root attributes level, because a root-level value does not identify the resolution level that it describes.",
             "not": {
               "anyOf": [
                 { "required": ["spatial:transform"] },
