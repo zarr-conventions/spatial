@@ -24,14 +24,15 @@ This repo uses [pnpm](https://pnpm.io). Install dependencies and validate the ex
 
 ```bash
 pnpm install
-pnpm test        # validates schema.json against every example
-pnpm run lint    # eslint
-pnpm run format  # prettier --write
+pnpm test                # validates schema.json against every example
+pnpm run lint            # eslint (JavaScript, JSON, Markdown)
+pnpm run format          # prettier --write
+pnpm run format:check    # prettier --check
 ```
 
 `pnpm install` also wires up a [husky](https://typicode.github.io/husky/) pre-commit
-hook (`.husky/pre-commit`) that runs `pnpm test` before each commit. The same check
-runs in CI (`.github/workflows/validate.yml`) on every PR.
+hook (`.husky/pre-commit`) that runs the lint, format check and tests before each
+commit. The same checks run in CI (`.github/workflows/validate.yml`) on every PR.
 
 Dependencies carry a 7-day release-age cooldown (`minimumReleaseAge` in
 `pnpm-workspace.yaml`): a newly published version is not installed until it is at least
