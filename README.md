@@ -2,10 +2,10 @@
 
 - **UUID**: 689b58e2-cf7b-45e0-9fff-9cfc0883d6b4
 - **Name**: "spatial"
-- **Schema URL**: "<https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json>"
-- **Spec URL**: "<https://github.com/zarr-conventions/spatial/blob/v0.1/README.md>"
+- **Schema URL**: "<https://zarr-conventions.github.io/spatial/v1.0/schema.json>"
+- **Spec URL**: "<https://zarr-conventions.github.io/spatial/v1.0/>"
 - **Scope**: Array, Group
-- **Extension Maturity Classification**: Pilot
+- **Extension Maturity Classification**: Candidate
 - **Owner**: @maxrjones, @emmanuelmathot, @kylebarron
 
 ## Description
@@ -49,8 +49,8 @@ The convention must be registered in `zarr_conventions`:
 {
   "zarr_conventions": [
     {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
+      "schema_url": "https://zarr-conventions.github.io/spatial/v1.0/schema.json",
+      "spec_url": "https://zarr-conventions.github.io/spatial/v1.0/",
       "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
       "name": "spatial",
       "description": "Spatial coordinate information"
@@ -298,8 +298,8 @@ For non-geospatial data or when CRS is not needed:
   "attributes": {
     "zarr_conventions": [
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
+        "schema_url": "https://zarr-conventions.github.io/spatial/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/spatial/v1.0/",
         "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
         "name": "spatial",
         "description": "Spatial coordinate information"
@@ -325,15 +325,15 @@ For geospatial data, combine `spatial` with `proj` for complete coordinate infor
   "attributes": {
     "zarr_conventions": [
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/proj/refs/tags/v0.1/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/proj/blob/v0.1/README.md",
+        "schema_url": "https://zarr-conventions.github.io/proj/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/proj/v1.0/",
         "uuid": "f17cb550-5864-4468-aeb7-f3180cfb622f",
         "name": "proj",
         "description": "Coordinate reference system information for geospatial data"
       },
       {
-        "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
-        "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
+        "schema_url": "https://zarr-conventions.github.io/spatial/v1.0/schema.json",
+        "spec_url": "https://zarr-conventions.github.io/spatial/v1.0/",
         "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
         "name": "spatial",
         "description": "Spatial coordinate information"
@@ -361,22 +361,22 @@ The spatial: convention can extend multiscales layouts by adding spatial propert
 {
   "zarr_conventions": [
     {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",
+      "schema_url": "https://zarr-conventions.github.io/multiscales/v1.0/schema.json",
+      "spec_url": "https://zarr-conventions.github.io/multiscales/v1.0/",
       "uuid": "d35379db-88df-4056-af3a-620245f8e347",
       "name": "multiscales",
       "description": "Multiscale layout of zarr datasets"
     },
     {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/proj/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/proj/blob/v0.1/README.md",
+      "schema_url": "https://zarr-conventions.github.io/proj/v1.0/schema.json",
+      "spec_url": "https://zarr-conventions.github.io/proj/v1.0/",
       "uuid": "f17cb550-5864-4468-aeb7-f3180cfb622f",
       "name": "proj",
       "description": "Coordinate reference system information for geospatial data"
     },
     {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
+      "schema_url": "https://zarr-conventions.github.io/spatial/v1.0/schema.json",
+      "spec_url": "https://zarr-conventions.github.io/spatial/v1.0/",
       "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
       "name": "spatial",
       "description": "Spatial coordinate information"
@@ -507,13 +507,13 @@ Implementations should handle unknown transform types gracefully (warn or skip) 
 
 ### What about a Z (depth/altitude) dimension or 3D data?
 
-In v0.1, `spatial` describes only the two horizontal X/Y axes. Arrays may still have additional dimensions (Z, time, bands, etc.); the `spatial` properties simply describe the X/Y axes of such arrays and say nothing about the other axes.
+In v1.0, `spatial` describes only the two horizontal X/Y axes. Arrays may still have additional dimensions (Z, time, bands, etc.); the `spatial` properties simply describe the X/Y axes of such arrays and say nothing about the other axes.
 
-This is a deliberate choice for v0.1 (see [issue #10](https://github.com/zarr-conventions/spatial/issues/10)):
+This is a deliberate choice for v1.0 (see [issue #10](https://github.com/zarr-conventions/spatial/issues/10)):
 
 - No mainstream geospatial library supports 3D affine transforms — GDAL, rasterio, the Affine library, and GeoTIFF are all strictly 2D. CF/NetCDF treats vertical axes as independent 1D coordinate variables rather than as part of an affine transform.
 - In practice the Z axis is almost always independent of X/Y (just a scale + offset, or irregular coordinate values), so a full 3D affine with XZ/YZ rotation would be overkill.
-- Keeping v0.1 small and stable lets the convention be adopted broadly for the well-understood 2D case before adding spec surface area driven by less common use cases.
+- Keeping v1.0 small and stable lets the convention be adopted broadly for the well-understood 2D case before adding spec surface area driven by less common use cases.
 
 Non-X/Y axes (Z, time, bands, …) can be described by composing with another convention, e.g., a CF-style coordinate variable convention. A future revision of `spatial` (or a sibling convention) may add explicit ND coordinate semantics once the ecosystem need and design are clear.
 
@@ -531,7 +531,7 @@ From `v1.0`, the convention follows the compatibility rules of [Semantic Version
 
 The schema of each `v1.x` version accepts the `schema_url` and `spec_url` of that version and of each earlier `v1.x` version. It does not accept the URLs of a later version, of `v0.x`, or of another major version.
 
-The [convention changelog](CHANGELOG.md) records all notable changes by version.
+The [convention changelog](https://github.com/zarr-conventions/spatial/blob/v1.0/CHANGELOG.md) records all notable changes by version.
 
 ### Compatibility Guarantees
 
