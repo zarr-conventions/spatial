@@ -12,6 +12,8 @@
 
 This Zarr Convention defines metadata for describing the relationship between array indices and spatial coordinates. All properties use the `spatial:` namespace prefix. Properties are placed at the root `attributes` level following the [Zarr Conventions Specification](https://github.com/zarr-conventions/zarr-conventions-spec) except as described below with `multiscales`.
 
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals, as shown here.
+
 ### Scope
 
 The `spatial` convention describes the **two horizontal (X/Y) spatial axes only**. Arrays may have additional dimensions (bands, time, depth/Z, etc.); the `spatial` properties simply identify and describe the two X/Y axes of such arrays. Any non-X/Y axis is out of scope for this convention and is expected to be described by another convention (e.g., CF coordinate variables for Z/time, or a future n-dimensional coordinate convention).
@@ -141,7 +143,7 @@ Specifies the type of transformation used to map array indices to spatial coordi
 
 **Reserved names**: The values `"rpc"` (Rational Polynomial Coefficients) and `"polynomial"` are reserved for these two transformation models. They can be used with this version, but this version does not fully specify them: it does not define the properties that hold their parameters. A later version of this convention specifies them.
 
-**Custom types**: Other values are permitted for domain-specific use cases. For a custom type, the definition of that type says how a reader locates the data.
+**Custom types**: Other values are permitted for domain-specific use cases. For a custom type, the definition of that type says how a reader locates the data. A later `v1.x` version can define additional type names, so choose a custom name that is unlikely to conflict (for example, one that includes the name of your project or organization).
 
 For every type, including `"affine"`, `spatial:bbox` is an approximate extent and not the source of the position (see [`spatial:bbox`](#spatialbbox)).
 
@@ -152,7 +154,7 @@ When `spatial:transform_type` is omitted, implementations MUST assume `"affine"`
 Affine transformation coefficients
 
 - **Type**: `number[6]`
-- **Required**: Conditional. Required when `spatial:transform_type` is `"affine"` or omitted.
+- **Required**: Conditional. Required when `spatial:transform_type` is `"affine"` or omitted. For an array, the transform can come from the array itself, from its direct parent group (see [Inheritance Model](#inheritance-model)), or from a `multiscales` layout item. The JSON Schema validates one node at a time, so it does not report an array that has no transform from any of these sources.
 
 Mapping from array index space to coordinate space that preserves points, straight lines, and ratios, including scaling, rotating, or translating. Used when `spatial:transform_type` is `"affine"` or omitted (default behavior).
 
@@ -239,7 +241,7 @@ With `spatial:registration` of `"node"`, `c` and `f` differ between such levels,
 
 **Requirement:** When the `multiscales` attribute with a `layout` is present and `spatial:transform_type` is `"affine"` or omitted, `spatial:transform` MUST be specified on every layout item. In all cases, `spatial:transform` and `spatial:shape` MUST NOT appear at the root `attributes` level when a `layout` is present, because a root-level value does not identify the resolution level that it describes. It is recommended to also specify `spatial:shape` on every layout item.
 
-When the asset of a layout item is a group, and that group also has `spatial:transform` or `spatial:shape`, the value on the group MUST be equal to the value on the layout item.
+When the asset of a layout item is an array or a group, and that array or group also has `spatial:transform` or `spatial:shape`, its value MUST be equal to the value on the layout item.
 
 `spatial:transform_type` is set at the root `attributes` level and applies to all the layout items. A pyramid on a grid that has no affine transform (for example swath data or a curvilinear grid) declares a non-affine `spatial:transform_type`, for example `"lookup"`. Its layout items then have no `spatial:transform`, and the coordinate arrays of each level give the geolocation.
 
@@ -252,7 +254,7 @@ Shape of spatial dimensions
 - **Type**: `integer[2]`
 - **Required**: No
 
-Specifies the size of the two X/Y spatial axes in array index units: `[height, width]` corresponding to `[y, x]` (exactly 2 elements).
+Specifies the size of the two X/Y spatial axes in array index units: `[height, width]` corresponding to `[y, x]` (exactly 2 positive integers).
 
 This property is particularly useful when:
 
@@ -441,7 +443,7 @@ This separation provides several benefits:
 
 The STAC Projection Extension combines CRS and spatial coordinate information in a single extension. This spatial convention takes a different approach:
 
-- **STAC approach**: Single `proj` extension with both CRS (`proj:epsg`, `proj:wkt2`) and coordinates (`proj:bbox`, `proj:transform`)
+- **STAC approach**: Single `proj` extension with both CRS (`proj:code`, `proj:wkt2`) and coordinates (`proj:bbox`, `proj:transform`)
 - **This approach**: Separate conventions - `proj` for CRS, `spatial` for coordinates
 
 Both approaches are valid. The separated approach prioritizes modularity and broader applicability, while STAC prioritizes simplicity for the geospatial-only use case.
@@ -494,9 +496,10 @@ When composing `spatial` with a `proj` convention:
 
 The `spatial:transform_type` property enables extensibility for different coordinate transformation models:
 
-- **Current support**: Only `"affine"` transformations are currently defined
+- **Current support**: `"affine"` and `"lookup"` are defined. For `"lookup"`, this version does not define how a reader finds the coordinate arrays
+- **Reserved names**: `"rpc"` and `"polynomial"` are reserved, but not yet fully specified
 - **Default behavior**: When `spatial:transform_type` is omitted, affine transformation is assumed for backwards compatibility
-- **Future extensions**: Additional transform types (e.g., RPC, polynomial, lookup tables) can be added in future versions without breaking existing implementations
+- **Future extensions**: Later versions can specify the reserved types and add other transform types without invalidating existing data
 - **Custom types**: Domain-specific transform types are allowed for specialized use cases
 - **Forward compatibility**: The convention does not use a fixed enum, allowing new transform types to be added without invalidating old schemas
 
